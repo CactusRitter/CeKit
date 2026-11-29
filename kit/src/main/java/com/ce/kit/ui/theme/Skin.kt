@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
@@ -153,6 +154,24 @@ val LocalSkin = staticCompositionLocalOf { SkinLook(Skin.GLASS, dark = false) }
 class SkinTheme(val look: SkinLook, val glass: GlassColors, val scheme: ColorScheme, val typography: Typography, val shapes: Shapes)
 
 private fun tone(h: Float, s: Float, l: Float) = Color.hsl(((h % 360f) + 360f) % 360f, s.coerceIn(0f, 1f), l.coerceIn(0f, 1f))
+
+/** WCAG contrast ratio between two opaque colours. */
+internal fun contrast(a: Color, b: Color): Float {
+    val x = a.luminance()
+    val y = b.luminance()
+    return (maxOf(x, y) + 0.05f) / (minOf(x, y) + 0.05f)
+}
+
+/** [color], mixed towards [ink] only as far as needed to be readable (4.5:1) as text on every one of [backgrounds]. */
+private fun readable(color: Color, ink: Color, backgrounds: List<Color>): Color {
+    var t = 0f
+    var out = color
+    while (t < 1f && backgrounds.any { contrast(out, it) < 4.5f }) {
+        t += 0.02f
+        out = lerp(color, ink, t.coerceAtMost(1f))
+    }
+    return out
+}
 
 /** Surface colours without glass: everything opaque, no lights behind. */
 private fun flat(
@@ -389,7 +408,7 @@ private fun brutal(dark: Boolean, h: Float): SkinTheme {
     val yellow = Color(0xFFFFE14D)
     val glass = if (dark) {
         flat(
-            true, card = Color(0xFF1E1E1E), chrome = Color(0xFF1E1E1E), pinned = tone(h, 0.6f, 0.32f),
+            true, card = Color(0xFF1E1E1E), chrome = Color(0xFF1E1E1E), pinned = tone(h, 0.6f, 0.22f),
             menu = Color(0xFF1E1E1E), background = tone(h, 0.35f, 0.12f), surface = Color(0xFF1E1E1E),
         )
     } else {
@@ -398,13 +417,18 @@ private fun brutal(dark: Boolean, h: Float): SkinTheme {
             background = tone(h, 0.85f, 0.87f), surface = Color.White,
         )
     }
+    // The accent is used as text and icons (SoftButton, selected chips) on the container (yellow in light), the cards
+    // and the background: it is darkened (light) or lightened (dark) until it reads well on all of them, whatever the hue.
+    val container = if (dark) tone(h, 0.6f, 0.22f) else yellow
+    val primary = readable(if (dark) tone(h, 0.9f, 0.74f) else tone(h, 0.85f, 0.4f), line, listOf(container, glass.card, glass.background))
+    val error = readable(if (dark) Color(0xFFFF6B7A) else Color(0xFFD7263D), line, listOf(container, glass.card))
     val scheme = scheme(
-        dark, primary = if (dark) tone(h, 0.9f, 0.74f) else tone(h, 0.85f, 0.4f), onPrimary = if (dark) Color.Black else Color.White,
-        primaryContainer = if (dark) tone(h, 0.6f, 0.32f) else yellow, onPrimaryContainer = line,
+        dark, primary = primary, onPrimary = if (dark) Color.Black else Color.White,
+        primaryContainer = container, onPrimaryContainer = line,
         background = glass.background, surface = glass.surface, onSurface = if (dark) Color(0xFFF5F5F5) else Color(0xFF111111),
         onSurfaceVariant = if (dark) Color(0xFFC4C4C4) else Color(0xFF3A3A3A), surfaceVariant = if (dark) Color(0xFF2C2C2C) else Color(0xFFF1F1F1),
         outline = line, outlineVariant = line.copy(alpha = 0.35f), tertiary = if (dark) Color(0xFFFFD84D) else Color(0xFFE0A100),
-        error = if (dark) Color(0xFFFF6B7A) else Color(0xFFD7263D), errorContainer = if (dark) Color(0xFF4A0F18) else Color(0xFFFFC2CA),
+        error = error, errorContainer = if (dark) Color(0xFF4A0F18) else Color(0xFFFFC2CA),
         onErrorContainer = line, container = glass.menu,
     )
     val heavy = Typography().mapStyles { st ->
