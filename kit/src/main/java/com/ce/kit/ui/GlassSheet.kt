@@ -215,7 +215,7 @@ fun GlassSheet(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = visibleFraction() }
-                .background(colors.scrim)
+                .background(colors.scrim.copy(alpha = SHEET_SCRIM_ALPHA))
                 .pointerInput(Unit) { detectTapGestures { dismiss(force = false) } }
                 .semantics {
                     contentDescription = closeLabel
@@ -413,3 +413,6 @@ private fun DragHandle(
         )
     }
 }
+
+/** How much the screen behind an open sheet is darkened (the scheme's scrim is opaque black; same as a dialog). */
+private const val SHEET_SCRIM_ALPHA = 0.4f
