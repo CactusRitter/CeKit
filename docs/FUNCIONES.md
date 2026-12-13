@@ -4,7 +4,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 
 | Parte | Qué ofrece | Cemail | Cenotes | Celander |
 |---|---|---|---|---|
-| kit `ui/glass` | superficies de cristal, GlassSwitch/Slider/Progress, TaskCheckbox, sombras, movimiento | sí | sí | sí |
+| kit `ui/glass` | superficies de cristal, GlassSwitch/Slider/Progress, TaskCheckbox, `GlassPill` (con `PillIcon`, o `PillTab` con nombre para barras inferiores), sombras, movimiento | sí | sí | sí |
 | kit `ui` | GlassDialog/Sheet/Menu/Drawer/TextField, SoftButton, AccentButton, chips, WheelPicker, Haptics, iconos, CeSizes | sí | sí | sí |
 | kit `ui/theme` | CeTheme, Skin, Appearance, acentos | sí | sí | sí |
 | kit `ui/settings` | AppearancePage, SettingsCard, SwitchRow, ChoiceChip, IconBubble, BigRow | sí | sí | sí |

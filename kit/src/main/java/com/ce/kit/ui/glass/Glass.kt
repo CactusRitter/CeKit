@@ -370,6 +370,34 @@ fun PillIcon(
     }
 }
 
+/** A tab with its name under the icon, inside a taller [GlassPill] (a bottom bar with names). */
+@Composable
+fun PillTab(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    width: Dp = 68.dp,
+) {
+    val colors = MaterialTheme.colorScheme
+    val container by animateColorAsState(if (selected) colors.primaryContainer else Color.Transparent, glassSpring(), label = "tabBg")
+    val tint by animateColorAsState(if (selected) colors.primary else colors.onSurface, glassSpring(), label = "tabTint")
+    val shape = LocalSkin.current.shape(CircleShape)
+    androidx.compose.foundation.layout.Column(
+        Modifier
+            .pressScale(0.9f)
+            .size(width = width, height = 56.dp)
+            .clip(shape)
+            .background(container)
+            .clickable(role = Role.Tab, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = tint)
+        androidx.compose.material3.Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}
+
 /** Where a row sits inside a group that shares one glass card. */
 enum class GroupPos {
     Single, First, Middle, Last;
