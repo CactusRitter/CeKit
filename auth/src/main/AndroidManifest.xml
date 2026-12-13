@@ -1,2 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Where the browser sign-in comes back to. AppAuth makes it an AppCompat activity but declares no theme, so it
+             took the app's (Material) theme and closed the app on the way back from the sign-in. Only the theme is
+             added here; AppAuth declares the rest, and each app adds its own schemes (tools:node="merge"). -->
+        <activity
+            android:name="net.openid.appauth.RedirectUriReceiverActivity"
+            android:theme="@style/Theme.CeKit.SignInReturn"
+            tools:node="merge" />
+    </application>
+</manifest>

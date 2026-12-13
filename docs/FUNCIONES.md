@@ -14,6 +14,6 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `net/CeHttp` | cliente HTTP | sí | no | sí |
 | kit `notify` | canales de notificación | sí | no | sí |
 | kit `settings/CommonSettings`, `CeKit` | ajustes comunes e inicio en Application | ambos | ambos | solo CeKit |
-| `auth` | GoogleAuth, MicrosoftAuth, TokenStore, TokenProvider, TokenFailure, AccountPhotos | sí | no | sí |
+| `auth` | GoogleAuth, MicrosoftAuth, TokenStore, TokenProvider, TokenFailure, AccountPhotos; tema `Theme.CeKit.SignInReturn` de la vuelta del login de AppAuth (sin él la app se cierra al volver) | sí | no | sí |
 
 La tabla sale de buscar imports y nombres en el código; «no» significa que no se ha encontrado uso.
