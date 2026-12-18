@@ -18,6 +18,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `ui/settings/SettingsShell`, `rememberRawText` | armazón de Ajustes (píldora, transición, scroll, dock, overlay; `background=false` con fondo compartido; `modalOpen`) | Cehome, Cenotes, Cemail | Celander (solo la pantalla principal) | sí |
 | kit `ui/settings/SideChoiceCard` | tarjeta «lado» Izquierda/Derecha, solo en pantalla ancha | Cemail (lista) | no | Cehome (panel de aparato, pendiente) |
 | kit `ui/CeHeader`, `CeHeaderTitle`, `CeHeaderHeight` | fila superior de pantalla (botón, título centrado, botón; subtítulo opcional) | Cemail | por migrar | por migrar |
+| kit `ui/Feedback` | GlassSnack + GlassSnackbarHost (snackbar de vidrio con acción), EmptyState, ErrorState | Celander, Cemail (deshacer), Cenotes (deshacer) | idem | no (usa Toast en 0) |
 | `auth` | GoogleAuth, MicrosoftAuth, TokenStore, TokenProvider, TokenFailure, AccountPhotos; tema `Theme.CeKit.SignInReturn` de la vuelta del login de AppAuth (sin él la app se cierra al volver) | sí | no | sí |
 
 La tabla sale de buscar imports y nombres en el código; «no» significa que no se ha encontrado uso.
