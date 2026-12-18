@@ -78,4 +78,6 @@
     <string name="settings_log_share">Compartir registro</string>
     <string name="settings_log_share_title">Compartir el registro</string>
     <string name="settings_back">Atrás</string>
+    <string name="kit_side_left">Izquierda</string>
+    <string name="kit_side_right">Derecha</string>
 </resources>

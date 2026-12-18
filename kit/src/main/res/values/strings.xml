@@ -80,4 +80,6 @@
     <string name="settings_log_share">Share log</string>
     <string name="settings_log_share_title">Share the log</string>
     <string name="settings_back">Back</string>
+    <string name="kit_side_left">Left</string>
+    <string name="kit_side_right">Right</string>
 </resources>

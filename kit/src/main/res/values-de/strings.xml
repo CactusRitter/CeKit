@@ -78,4 +78,6 @@
     <string name="settings_log_share">Protokoll teilen</string>
     <string name="settings_log_share_title">Das Protokoll teilen</string>
     <string name="settings_back">Zurück</string>
+    <string name="kit_side_left">Links</string>
+    <string name="kit_side_right">Rechts</string>
 </resources>
