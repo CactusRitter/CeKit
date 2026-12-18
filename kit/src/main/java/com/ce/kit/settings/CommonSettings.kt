@@ -19,6 +19,7 @@ data class CommonKeys(
     val depth3d: String = "depth_3d",
     val transparency: String = "transparency",
     val checkUpdates: String = "check_updates",
+    val settingsDock: String = "settings_dock",
 )
 
 /** The settings every Ce app has, read with the same validation everywhere (unknown names give the default; transparency 0 to 100). */
@@ -31,6 +32,8 @@ data class CommonSettings(
     override val depth3d: Boolean = false,
     override val transparency: Int = 65,
     val checkUpdates: Boolean = true,
+    /** Where the Settings column sits on a wide screen: -1 left, 0 centre, 1 right (see [com.ce.kit.ui.Dockable]). */
+    val settingsDock: Int = 0,
 ) : CeAppearance {
     override val accentPalette: AccentPalette get() = customHue?.let { customPalette(it) } ?: accent.palette
 
@@ -45,6 +48,7 @@ data class CommonSettings(
             depth3d = prefs.getBoolean(keys.depth3d, false),
             transparency = prefs.getInt(keys.transparency, 65).coerceIn(0, 100),
             checkUpdates = prefs.getBoolean(keys.checkUpdates, true),
+            settingsDock = prefs.getInt(keys.settingsDock, 0).coerceIn(-1, 1),
         )
 
         private inline fun <reified E : Enum<E>> enumPref(prefs: SharedPreferences, key: String, default: E): E =
