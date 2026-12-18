@@ -12,6 +12,9 @@ object CeSizes {
     /** Sheets, dialogs' larger cousins and settings pages never get wider than this. */
     val maxFormWidth = 640.dp
 
+    /** Widest a whole screen grows: on a tablet or an open foldable it stays centred instead of stretching. */
+    val maxContentWidth = 720.dp
+
     /** A sheet floating in a wide window stays a card instead of growing to the full height. */
     val maxFloatingSheetHeight = 860.dp
 }
