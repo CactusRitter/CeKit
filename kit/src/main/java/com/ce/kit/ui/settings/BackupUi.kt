@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -106,6 +108,22 @@ class BackupController(
 
     val modalOpen get() = creating || restoring
 
+    /** What must survive the activity being recreated (a screen turn): the open dialogs, their check boxes, the file picked and the text shown. */
+    internal fun snapshot(): ArrayList<Any?> = arrayListOf(
+        creating, restoring, ArrayList(present), ArrayList(selected), message, pendingUri?.toString(), ArrayList(chosen),
+    )
+
+    @Suppress("UNCHECKED_CAST")
+    internal fun load(saved: List<Any?>) {
+        creating = saved[0] as Boolean
+        restoring = saved[1] as Boolean
+        present = (saved[2] as List<String>).toSet()
+        selected = (saved[3] as List<String>).toSet()
+        message = saved[4] as String?
+        pendingUri = (saved[5] as String?)?.let(Uri::parse)
+        chosen = (saved[6] as List<String>).toSet()
+    }
+
     /** Runs [block] with the working flag, turning its errors into the text to show. */
     fun run(block: suspend () -> String) {
         working = true
@@ -168,7 +186,14 @@ class BackupController(
 fun rememberBackupController(ops: BackupOps, sections: List<BackupSection>, texts: BackupTexts, scope: CoroutineScope? = null): BackupController {
     val scope = scope ?: rememberCoroutineScope()
     val resources = LocalResources.current
-    return remember(ops) { BackupController(ops, sections, texts, scope, resources) }
+    val saver = remember(ops, scope) {
+        Saver<BackupController, ArrayList<Any?>>(
+            save = { it.snapshot() },
+            restore = { BackupController(ops, sections, texts, scope, resources).also { c -> c.load(it) } },
+        )
+    }
+    // rememberSaveable: the dialogs and the status text come back after a screen turn.
+    return rememberSaveable(ops, saver = saver) { BackupController(ops, sections, texts, scope, resources) }
 }
 
 /** The two file pickers of the backup, for a screen that draws its own buttons. They feed [controller]. */
