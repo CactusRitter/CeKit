@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -145,9 +144,14 @@ fun <T, C> SlidingPill(
                             scope.launch { center.snapTo(clamped) }
                         }
                         follow(drag.position.x)
-                        horizontalDrag(drag.id) { change ->
-                            change.consume()
+                        // Our own loop instead of horizontalDrag: that one drops the position that comes in the same event as the lift
+                        // (after a slow frame, a whole run of moves arrives together with the up), and the pill would stay one segment short.
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == drag.id } ?: break
                             follow(change.position.x)
+                            change.consume()
+                            if (!change.pressed) break
                         }
                         hovered = null
                         anchor = null
