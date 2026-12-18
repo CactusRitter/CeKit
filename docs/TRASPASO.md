@@ -1,25 +1,22 @@
-# Traspaso de la sesión «Ce Kit» (2026-12-18)
-
-Para retomar tras `/clear`. Lee también `CLAUDE.md` de `Ce/` y `docs/PLAN_COMUN.md`.
+# Traspaso de la sesión «Ce Kit» (2026-12-18, tras el paso 12)
 
 ## Quién soy
-Sesión «Ce Kit: módulos comunes», lanzada por «Ce Líder» (`local_b7aafb42-6a3f-45fc-8dac-f868a2852636`), que transmite lo que pide César. Mantengo CeKit (submódulo `CeKit` en Cemail/Cenotes/Cehome, `android/CeKit` en Celander) y publico versiones de las apps solo cuando Líder lo ordena. Al cerrar cada bloque: resumen ≤6 líneas a Líder con `SendMessage` y luego UNA sola línea de cierre.
+Sesión «Ce Kit: módulos comunes», lanzada por «Ce Líder» (`local_b7aafb42-6a3f-45fc-8dac-f868a2852636`, SendMessage). Meta de César: «todo lo que sea igual debe usar la misma base». Plan: `docs/PLAN_COMUN.md` (un paso = un commit en CeKit, luego cada app sube el puntero y commitea). Desarrollo CeKit en el clon de Cemail (`Cemail\CeKit`); publicar: `git fetch; git rebase origin/main; git push origin HEAD:main`, luego `git fetch; git checkout <hash>` en los clones de Cenotes, Cehome y `Celander\android\CeKit`.
 
-## Encargo actual (Líder, 2026-12-18)
-César: «Tiene que ser igual; todo lo que sea igual debe usar la misma base». Pasar a CeKit lo que las 4 apps hacen por su cuenta. Inventario de Líder: `Ce/docs/INVENTARIO_COMUN.md`. Mi plan por pasos: `CeKit/docs/PLAN_COMUN.md` (12 pasos, con app de referencia y apps que copian).
+## Estado (todo commiteado y subido; sin publicar desde Cemail 2.10.8, Cenotes 2.4.5, Celander 2.5.4, Cehome 1.2.0)
+Hechos: pasos 1-9 y 12 (CeKit hasta `022a7a2`; docs al día). Aplazado: 10. Pendiente: 11.
+- **10 SlidingPill (aplazado)**: Cenotes `LayoutPill` (NotesListScreen.kt ~l.1000) usa huecos fijos de 52dp con `detectHorizontalDragGestures`; Celander `NavigationPill.kt` usa segmentos medidos (`SegmentBounds`), ancla durante el arrastre, anchura variable y `awaitEachGesture`. Unificar cambia el arrastre y requiere probarlo con el dedo en emulador. Solo si César lo pide.
+- **11 Backup común (no empezado, el mayor)**: ya estudiado: Celander `settings/BackupPage.kt` (219 l.) tiene `BackupController` (run, openCreate, onPicked, export, importIcs, restore), `rememberBackupController`, `BackupPage`, `BackupDialogs`; `settings/Backup.kt` (126 l.) la lógica. Cemail: `data/backup/Backup.kt` (365 l.) + `ui/settings/BackupUi.kt` (159). Cenotes: `data/Backup.kt` (289) + UI en `ui/SettingsScreen.kt` (RestoreRow ya en el kit). Idea: kit con `BackupController` genérico + `BackupPage`/`BackupDialogs` con ranuras (qué se incluye: ajustes, datos, imágenes…); la lógica de datos sigue en cada app. Reglas de César: sin compatibilidad hacia atrás, pero las copias reales no deben perderse; probar crear y restaurar con datos de prueba en emulador y decir qué no se pudo probar.
 
-## Hecho
-- CeKit main 8d3592a (de Líder): `Centered`, `CeSizes.maxContentWidth`, `Dockable`, `CommonSettings.settingsDock`.
-- CeKit main 1c30ab8 (mío): paso 1 → `SettingsShell(route,title,depth,onBack,dock,onDock,overlay,page)` en `kit/.../ui/settings/SettingsShell.kt`, `rememberRawText(resId)`, string `settings_back` en/es/de. Compila (`./gradlew.bat :kit:compileDebugKotlin`). NINGUNA app migrada, nada probado en emulador.
+## Decisiones tomadas (Líder/César)
+- SectionTitle común = el de Cemail (labelLarge, primario, sin mayúsculas). WelcomeCard común con medidas de Celander (la de Cenotes cambia, anotado en su «Sin publicar»).
+- Celander: `git branch -u origin/ce/estilo-ce` fijado (el release.ps1 hace `git push` simple); nunca push a `upstream`.
+- Cehome: no tocar `ui/DetailFrame.kt` ni «Ventana del aparato» sin avisar a Líder.
 
-## Siguiente
-1. Esperar a que Líder suba sus cambios sin commitear de Dockable en las apps (le pedí aviso por SendMessage; si no llega, mirar `git status` de cada app: no tocar archivos suyos a medias).
-2. Migrar al shell: Cehome primero (`app/.../ui/SettingsScreen.kt`, la más corta; bloque de ~50 líneas Column/GlassPill/AnimatedContent), luego Cenotes, Cemail y Celander (Celander tiene SettingsScaffold/LazyColumn distinto: unificar lo común). Cada app: borrar su copia y `rememberChangelog()` → `rememberRawText(R.raw.changelog)`.
-3. Probar en emulador (`ANDROID_SERIAL=emulator-5554`, turno `emu-lock.ps1 acquire CeKit`, release al acabar; Cemail-/Cenotes-style `scripts/emulator.ps1 start`): Ajustes abre, página→subpágina→atrás, diálogo en `overlay`, flechas del Dockable en tableta si hay ancho.
-4. Después pasos 2…12 de PLAN_COMUN.md (CeHeader de Cemail, snackbar/EmptyState de Celander, TwoPane de Cenotes, DrawerRow…). Un paso = un commit en CeKit (push `git push origin HEAD:main` desde el submódulo; está en HEAD desacoplado) + migrar apps + subir el puntero del submódulo en cada app.
-5. Actualizar `docs/FUNCIONES.md` de CeKit en el mismo commit que cada pieza nueva.
+## Lo no probado (a decir a César)
+Nada de los pasos 6-9 y 12 se ha probado en emulador (solo compila): es/de, tabletas en Cehome/Celander, Toasts→snackbar nunca vistos en pantalla.
 
 ## Reglas que no olvidar
-- Sin textos en el código (values, values-es, values-de; alemán «du»). Sin publicar versiones (lo dice Líder). Nunca push a `upstream` de Celander. No tocar el OPPO. `installDebug` siempre con ANDROID_SERIAL.
-- No hago commits en archivos de apps que Líder tenga a medias.
-- El estudio de agentes (Sonnet) está resumido en PLAN_COMUN.md; no repetirlo.
+- Sin textos en el código (values, values-es, values-de; alemán «du»). Sin publicar versiones (lo dice Líder/César). Nunca push a `upstream` de Celander. No tocar el OPPO. `installDebug` siempre con `ANDROID_SERIAL=emulator-5554` y turno `emu-lock.ps1 acquire CeKit` / `release CeKit`.
+- Actualizar `docs/FUNCIONES.md` en el mismo commit que cada pieza nueva. Resumen de ≤6 líneas a Líder al cerrar cada paso; ahorrar tokens (docs/AHORRO.md).
+- No usar `git add` con rutas que no existan en el repo (falla entero): usar `git add -u`.
