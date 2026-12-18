@@ -1,0 +1,246 @@
+package com.ce.kit.ui.settings
+
+import android.content.res.Resources
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.ce.kit.backup.NotABackupException
+import com.ce.kit.backup.TooNewException
+import com.ce.kit.ui.GlassDialog
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * One thing a backup can carry ("Notes", "Settings"…), with its check box. A [parent] makes it a sub-option of another
+ * section (images under notes): it shows only in the create dialog, indented, while the parent is checked.
+ * [restoreDefault] says whether it starts checked in the restore dialog, given the sections the file carries.
+ */
+class BackupSection(
+    val id: String,
+    @StringRes val label: Int,
+    val parent: String? = null,
+    val restoreDefault: (present: Set<String>) -> Boolean = { true },
+)
+
+/** The strings the common backup page needs; each app keeps its own text in its `values` folders. */
+class BackupTexts(
+    @StringRes val title: Int,
+    @StringRes val summary: Int,
+    @StringRes val create: Int,
+    @StringRes val import: Int,
+    @StringRes val working: Int,
+    @StringRes val createTitle: Int,
+    @StringRes val createConfirm: Int,
+    @StringRes val restoreTitle: Int,
+    @StringRes val restoreConfirm: Int,
+    /** "This is not a backup of <app>". */
+    @StringRes val notThisApp: Int,
+    @StringRes val tooNew: Int,
+    /** "The copy failed: %1$s". */
+    @StringRes val failed: Int,
+)
+
+/** What an app does with its own backup file; the common controller only asks and shows the text it returns. */
+interface BackupOps {
+    /** The ids of the sections the file carries. Throws [NotABackupException] / [TooNewException] if it is not for this app. */
+    suspend fun inspect(uri: Uri): Set<String>
+    /** Writes the backup with the [chosen] sections; returns the text to show. */
+    suspend fun export(uri: Uri, chosen: Set<String>): String
+    /** Restores the [chosen] sections; returns the text to show. */
+    suspend fun import(uri: Uri, chosen: Set<String>): String
+    /** Suggested name of the file; [date] is `yyyy-MM-dd`. */
+    fun fileName(chosen: Set<String>, date: String): String
+}
+
+/**
+ * What the backup page and its dialogs share. It lives in the settings screen, not in the page, because [GlassDialog]
+ * draws inside its parent and so has to sit at the root of the screen ([BackupDialogs] goes in the overlay).
+ */
+@Stable
+class BackupController(
+    private val ops: BackupOps,
+    val sections: List<BackupSection>,
+    val texts: BackupTexts,
+    private val scope: CoroutineScope,
+    private val resources: Resources,
+) {
+    /** The "what to back up" dialog is open. */
+    var creating by mutableStateOf(false)
+    /** The "what to restore" dialog is open; [present] stays set while it fades out. */
+    var restoring by mutableStateOf(false)
+    var present by mutableStateOf<Set<String>>(emptySet())
+    private var pendingUri: Uri? = null
+    /** The check boxes of whichever dialog is open. */
+    var selected by mutableStateOf<Set<String>>(emptySet())
+    var working by mutableStateOf(false)
+    var message by mutableStateOf<String?>(null)
+    // What the user chose in the create dialog, kept while the file picker is open.
+    private var chosen: Set<String> = emptySet()
+    /** Set by the page, which owns the file picker. */
+    var launchCreate: ((fileName: String) -> Unit)? = null
+
+    val modalOpen get() = creating || restoring
+
+    /** Runs [block] with the working flag, turning its errors into the text to show. */
+    fun run(block: suspend () -> String) {
+        working = true
+        message = null
+        scope.launch {
+            message = try {
+                block()
+            } catch (e: NotABackupException) {
+                resources.getString(texts.notThisApp)
+            } catch (e: TooNewException) {
+                resources.getString(texts.tooNew)
+            } catch (e: Exception) {
+                resources.getString(texts.failed, e.localizedMessage ?: e.javaClass.simpleName)
+            }
+            working = false
+        }
+    }
+
+    fun toggle(id: String, on: Boolean) {
+        selected = if (on) selected + id else selected - id
+    }
+
+    fun openCreate() {
+        selected = sections.map { it.id }.toSet()
+        creating = true
+    }
+
+    fun confirmCreate() {
+        creating = false
+        // A sub-option only counts while its parent is checked.
+        chosen = selected.filter { id -> sections.first { it.id == id }.parent.let { it == null || it in selected } }.toSet()
+        launchCreate?.invoke(ops.fileName(chosen, SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())))
+    }
+
+    fun export(uri: Uri) = run { ops.export(uri, chosen) }
+
+    fun onPicked(uri: Uri) = run {
+        val inside = ops.inspect(uri)
+        pendingUri = uri
+        present = inside
+        selected = sections.filter { it.parent == null && it.id in inside && it.restoreDefault(inside) }.map { it.id }.toSet()
+        restoring = true
+        ""
+    }
+
+    fun confirmRestore() {
+        val uri = pendingUri ?: return
+        val what = selected
+        restoring = false
+        run { ops.import(uri, what) }
+    }
+}
+
+@Composable
+fun rememberBackupController(ops: BackupOps, sections: List<BackupSection>, texts: BackupTexts): BackupController {
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+    return remember(ops) { BackupController(ops, sections, texts, scope, resources) }
+}
+
+/**
+ * Backups are one .zip the user saves and picks with the system file picker (Drive, Downloads, a USB stick…). A dialog
+ * asks what goes in (check boxes). Importing looks inside the file and asks what to restore. [extra] adds more
+ * buttons to the row (Celander: import a calendar file); it gets whether they are enabled.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BackupPage(controller: BackupController, extra: @Composable (enabled: Boolean) -> Unit = {}) {
+    val createLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) controller.export(uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) controller.onPicked(uri)
+    }
+    // The create dialog asks the page to open the file picker.
+    controller.launchCreate = { name -> createLauncher.launch(name) }
+    val working = controller.working
+    val texts = controller.texts
+
+    SettingsCard {
+        Text(stringResource(texts.title), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(texts.summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceChip(stringResource(texts.create), selected = false, enabled = !working) { controller.openCreate() }
+            ChoiceChip(stringResource(texts.import), selected = false, enabled = !working) {
+                // Any file: some devices label a .zip with another type (x-zip, x-compressed…) and the picker would grey it
+                // out. The app's inspect checks that it is its own backup and says so if it is not.
+                importLauncher.launch(arrayOf("*/*"))
+            }
+            extra(!working)
+        }
+        val status = if (working) stringResource(texts.working) else controller.message
+        if (!status.isNullOrEmpty()) {
+            Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** The create and restore dialogs. Put them as the last child of a screen-sized box (see [BackupController]). */
+@Composable
+fun BackupDialogs(controller: BackupController) {
+    val texts = controller.texts
+    val roots = controller.sections.filter { it.parent == null }
+    GlassDialog(
+        visible = controller.creating,
+        title = stringResource(texts.createTitle),
+        message = "",
+        confirmLabel = stringResource(texts.createConfirm),
+        confirmEnabled = roots.any { it.id in controller.selected },
+        onDismiss = { controller.creating = false },
+        onConfirm = controller::confirmCreate,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            roots.forEach { root ->
+                RestoreRow(root.label, root.id in controller.selected) { controller.toggle(root.id, it) }
+                if (root.id in controller.selected) {
+                    controller.sections.filter { it.parent == root.id }.forEach { child ->
+                        RestoreRow(child.label, child.id in controller.selected, modifier = Modifier.padding(start = 32.dp)) {
+                            controller.toggle(child.id, it)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    GlassDialog(
+        visible = controller.restoring,
+        title = stringResource(texts.restoreTitle),
+        message = "",
+        confirmLabel = stringResource(texts.restoreConfirm),
+        confirmEnabled = controller.selected.isNotEmpty(),
+        onDismiss = { controller.restoring = false },
+        onConfirm = controller::confirmRestore,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            roots.filter { it.id in controller.present }.forEach { s ->
+                RestoreRow(s.label, s.id in controller.selected) { controller.toggle(s.id, it) }
+            }
+        }
+    }
+}
