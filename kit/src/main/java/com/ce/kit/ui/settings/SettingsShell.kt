@@ -1,0 +1,113 @@
+package com.ce.kit.ui.settings
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.ce.kit.R
+import com.ce.kit.ui.Dockable
+import com.ce.kit.ui.glass.GlassBackground
+import com.ce.kit.ui.glass.GlassPill
+import com.ce.kit.ui.glass.PillIcon
+import com.ce.kit.ui.glass.glassSpring
+import com.ce.kit.ui.glass.onBackdrop
+import com.ce.kit.ui.glass.softBounceSpring
+
+/**
+ * The frame of Settings, the same in every Ce app: glass background, a pill with Back and the page title, and the
+ * page below it, scrolling in a column that [Dockable] can move left, centre or right on a wide screen. Going deeper
+ * grows the new page in from a little smaller; going back does the opposite.
+ *
+ * The app keeps its own routes ([route], any type) and says how deep each one is ([depth]: 0 for the main page).
+ * [onBack] is the pill's arrow and the system Back (the app decides: up one page, or leave Settings).
+ * [overlay] draws on top of everything, outside the scroll: dialogs go there, because GlassDialog fills its container.
+ */
+@Composable
+fun <R> SettingsShell(
+    route: R,
+    title: String,
+    depth: (R) -> Int,
+    onBack: () -> Unit,
+    dock: Int,
+    onDock: (Int) -> Unit,
+    overlay: @Composable BoxScope.() -> Unit = {},
+    page: @Composable ColumnScope.(R) -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    GlassBackground {
+        Dockable(dock, onDock) {
+            Column(
+                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                GlassPill(Modifier.padding(horizontal = 12.dp).fillMaxWidth()) {
+                    PillIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back), onBack)
+                    Text(
+                        title,
+                        Modifier.weight(1f).padding(horizontal = 8.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = onBackdrop(MaterialTheme.colorScheme.onSurface),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                AnimatedContent(
+                    targetState = route,
+                    modifier = Modifier.weight(1f),
+                    transitionSpec = {
+                        if (depth(targetState) >= depth(initialState)) {
+                            (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 0.94f)) togetherWith
+                                (fadeOut(tween(120)) + scaleOut(glassSpring(), targetScale = 1.03f))
+                        } else {
+                            (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 1.04f)) togetherWith
+                                (fadeOut(tween(120)) + scaleOut(glassSpring(), targetScale = 0.94f))
+                        }.using(SizeTransform(clip = false))
+                    },
+                    label = "settingsPage",
+                ) { target ->
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                            .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) { page(target) }
+                }
+            }
+        }
+        overlay()
+    }
+}
+
+/** A bundled raw text (the changelog, res/raw/changelog), read once. */
+@Composable
+fun rememberRawText(resId: Int): String {
+    val context = LocalContext.current
+    return remember(resId) { context.resources.openRawResource(resId).bufferedReader().use { it.readText() } }
+}

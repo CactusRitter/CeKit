@@ -77,4 +77,5 @@
     <string name="settings_log_body">Ein Protokoll dessen, was die App auf diesem Gerät tut (Sicherungen, Updates, Fehler), ohne deine persönlichen Inhalte. Teile es, damit es gelesen werden kann, wenn du kein Kabel anschließen kannst.</string>
     <string name="settings_log_share">Protokoll teilen</string>
     <string name="settings_log_share_title">Das Protokoll teilen</string>
+    <string name="settings_back">Zurück</string>
 </resources>

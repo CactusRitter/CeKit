@@ -77,4 +77,5 @@
     <string name="settings_log_body">Un registro de lo que hace la app en este dispositivo (copias, actualizaciones, errores), sin tu contenido personal. Compártelo para poder leerlo cuando no puedes conectar un cable.</string>
     <string name="settings_log_share">Compartir registro</string>
     <string name="settings_log_share_title">Compartir el registro</string>
+    <string name="settings_back">Atrás</string>
 </resources>

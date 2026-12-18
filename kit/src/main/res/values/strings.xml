@@ -79,4 +79,5 @@
     <string name="settings_log_body">A record of what the app does on this device (backups, updates, errors), without your personal content. Share it so it can be read when you cannot connect a cable.</string>
     <string name="settings_log_share">Share log</string>
     <string name="settings_log_share_title">Share the log</string>
+    <string name="settings_back">Back</string>
 </resources>

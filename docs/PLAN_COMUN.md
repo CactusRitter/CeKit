@@ -1,0 +1,21 @@
+# Plan: piezas comunes a CeKit (2026-12-18)
+
+Base: `Ce/docs/INVENTARIO_COMUN.md` + estudio de agentes. M = Cemail, N = Cenotes, L = Celander, H = Cehome.
+Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que copian (migran y borran su copia).
+
+| # | Pieza (API en CeKit) | Referencia | Migran | Estado |
+|---|---|---|---|---|
+| 1 | `SettingsShell` (píldora atrás+título, transición por profundidad, columna con scroll, Dockable, `overlay` para diálogos) + `rememberRawText(R.raw.changelog)` | H/N (idénticas) | M, N, H, y L (sustituye `SettingsScaffold` en lo común: píldora, scroll, transición) | en CeKit; apps sin migrar |
+| 2 | `CeHeader(start, title, end, subtitle?)` | M (`CenteredHeader`, único que centra de verdad) | N, L (`HomeTopBar`), H | pendiente |
+| 3 | `GlassSnackbarHost` + `SnackbarManager` + `EmptyState` | L (`ui/Feedback.kt`) | M (UndoBar, 7 Toast), N (Material SnackbarHost + 6 Toast), H | pendiente |
+| 4 | `TwoPane<K>(list, openKey, emptyIcon, emptyText, pane)` + usar `WindowTokens.expandedWidth` | N (`ui/Panes.kt`) | M; luego L y H si quieren tableta | pendiente |
+| 5 | `DrawerRow` / `DrawerSettingsButton` (y que M use `GlassDrawerSheet`) | L (`HomeDrawer.kt`) | M, N, H | pendiente |
+| 6 | Filas de ajustes con resumen/elección/divisor/título de grupo (`SettingsRow`, `SettingsChoiceRow`, `SettingsGroup`) | L | M, N, H cuando las necesiten | pendiente |
+| 7 | `SectionTitle`/`TextAction` únicos; `RestoreRow`, `WelcomeCard` con ranuras | M / N / L | todas | pendiente |
+| 8 | Iconos: `Icons.kt` de L (= copia de N) a `KitIcons`; quitar redefiniciones de M y H | N | todas | pendiente |
+| 9 | `DateTimeDialog` | N (= M al 90 %) | M | pendiente |
+| 10 | `SlidingPill` (arrastre de la píldora inferior) | N/L | N, L | pendiente |
+| 11 | Backup: UI común (`BackupController` de L como base) | L | M, N | pendiente, el mayor |
+| 12 | `setSettingsDock` vía `CommonKeys` | H | M, N, L | pendiente |
+
+Normas: textos solo en `values`/`values-es`/`values-de`; sin publicar; cada paso se prueba en emulador con la app migrada antes de cerrarlo.
