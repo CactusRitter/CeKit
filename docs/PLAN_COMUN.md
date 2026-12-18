@@ -13,7 +13,7 @@ Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que
 | 6 | Filas de ajustes con resumen/elección/divisor/título de grupo (`SettingsRow`, `SettingsChoiceRow`, `SettingsGroup`) | L | M, N, H cuando las necesiten | L hecho (4605eca); M, N, H aún no las usan |
 | 7 | `SectionTitle`/`TextAction` únicos; `RestoreRow`, `WelcomeCard` con ranuras | M / N / L | todas | hecho: SectionTitle (el de Cemail es el común), TextAction, RestoreRow, WelcomeCard (812bc47) |
 | 8 | Iconos: `Icons.kt` de L (= copia de N) a `KitIcons`; quitar redefiniciones de M y H | N | todas | hecho en N, L, H (d97962b); Cemail tiene su propio juego (CemailIcons), sin duplicados con el kit |
-| 9 | `DateTimeDialog` | N (= M al 90 %) | M | pendiente |
+| 9 | `DateTimeDialog` | N (= M al 90 %) | M | hecho (022a7a2) |
 | 10 | `SlidingPill` (arrastre de la píldora inferior) | N/L | N, L | pendiente |
 | 11 | Backup: UI común (`BackupController` de L como base) | L | M, N | pendiente, el mayor |
 | 12 | `setSettingsDock` vía `CommonKeys` | H | M, N, L | pendiente |
