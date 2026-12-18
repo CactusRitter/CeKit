@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -48,6 +49,8 @@ import com.ce.kit.ui.glass.softBounceSpring
  *
  * The app keeps its own routes ([route], any type) and says how deep each one is ([depth]: 0 for the main page).
  * [onBack] is the pill's arrow and the system Back (the app decides: up one page, or leave Settings).
+ * [background] false when the app already draws the glass background behind every screen (a shared backdrop): the
+ * shell then adds none, so there is no seam between screens.
  * [overlay] draws on top of everything, outside the scroll: dialogs go there, because GlassDialog fills its container.
  */
 @Composable
@@ -59,10 +62,11 @@ fun <R> SettingsShell(
     dock: Int,
     onDock: (Int) -> Unit,
     overlay: @Composable BoxScope.() -> Unit = {},
+    background: Boolean = true,
     page: @Composable ColumnScope.(R) -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    GlassBackground {
+    val frame: @Composable BoxScope.() -> Unit = {
         Dockable(dock, onDock) {
             Column(
                 Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 8.dp),
@@ -103,6 +107,7 @@ fun <R> SettingsShell(
         }
         overlay()
     }
+    if (background) GlassBackground(content = frame) else Box(Modifier.fillMaxSize(), content = frame)
 }
 
 /** A bundled raw text (the changelog, res/raw/changelog), read once. */
