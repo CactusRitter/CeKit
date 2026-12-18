@@ -80,4 +80,8 @@
     <string name="settings_back">Atrás</string>
     <string name="kit_side_left">Izquierda</string>
     <string name="kit_side_right">Derecha</string>
+    <string name="kit_pick_date">Elige el día</string>
+    <string name="kit_pick_time">Elige la hora</string>
+    <string name="kit_pick_next">Siguiente</string>
+    <string name="kit_pick_set">Aceptar</string>
 </resources>

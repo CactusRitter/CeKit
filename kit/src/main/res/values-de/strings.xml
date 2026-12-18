@@ -80,4 +80,8 @@
     <string name="settings_back">Zurück</string>
     <string name="kit_side_left">Links</string>
     <string name="kit_side_right">Rechts</string>
+    <string name="kit_pick_date">Wähle den Tag</string>
+    <string name="kit_pick_time">Wähle die Uhrzeit</string>
+    <string name="kit_pick_next">Weiter</string>
+    <string name="kit_pick_set">Übernehmen</string>
 </resources>
