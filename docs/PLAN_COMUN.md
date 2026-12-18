@@ -10,7 +10,7 @@ Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que
 | 3 | `GlassSnackbarHost` + `SnackbarManager` + `EmptyState` | L (`ui/Feedback.kt`) | M (UndoBar, 7 Toast), N (Material SnackbarHost + 6 Toast), H | M, N, L migrados a GlassSnackbarHost+EmptyState (undo). Pendiente: los Toast (7 M, 6 N) y Cehome |
 | 4 | `TwoPane<K>(list, openKey, emptyIcon, emptyText, pane)` + usar `WindowTokens.expandedWidth` | N (`ui/Panes.kt`) | M; luego L y H si quieren tableta | M y N hechos (kit TwoPane, 2d93c7e); L y H no |
 | 5 | `DrawerRow` / `DrawerSettingsButton` (y que M use `GlassDrawerSheet`) | L (`HomeDrawer.kt`) | M, N, H | M, N, L hechos (a1a0b66); H hecho |
-| 6 | Filas de ajustes con resumen/elección/divisor/título de grupo (`SettingsRow`, `SettingsChoiceRow`, `SettingsGroup`) | L | M, N, H cuando las necesiten | pendiente |
+| 6 | Filas de ajustes con resumen/elección/divisor/título de grupo (`SettingsRow`, `SettingsChoiceRow`, `SettingsGroup`) | L | M, N, H cuando las necesiten | L hecho (4605eca); M, N, H aún no las usan |
 | 7 | `SectionTitle`/`TextAction` únicos; `RestoreRow`, `WelcomeCard` con ranuras | M / N / L | todas | pendiente |
 | 8 | Iconos: `Icons.kt` de L (= copia de N) a `KitIcons`; quitar redefiniciones de M y H | N | todas | pendiente |
 | 9 | `DateTimeDialog` | N (= M al 90 %) | M | pendiente |
