@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,7 +26,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -158,3 +166,53 @@ fun ErrorState(message: String, retryLabel: String, onRetry: () -> Unit, modifie
         SoftButton(retryLabel, onRetry)
     }
 }
+
+/**
+ * Replaces Toasts: any code under [SnackHost] calls `LocalSnack.current.show(text)` and the message appears as a glass
+ * snackbar (same look and timing as everywhere else in Ce).
+ */
+@Stable
+class SnackController {
+    var current by mutableStateOf<GlassSnack?>(null)
+        private set
+    private var counter = SNACK_ID_BASE
+
+    fun show(text: String, durationMillis: Long = GlassSnack.INFO_DURATION) {
+        current = GlassSnack(++counter, text, null, durationMillis)
+    }
+
+    /** Shows a string resource (the usual replacement for `Toast.makeText(context, @StringRes, ...)`). */
+    fun show(context: android.content.Context, @androidx.annotation.StringRes textRes: Int) = show(context.getString(textRes))
+
+    fun dismiss(snack: GlassSnack) {
+        if (current?.id == snack.id) current = null
+    }
+
+    private companion object {
+        // Far from the ids apps use for their own undo messages.
+        const val SNACK_ID_BASE = 1L shl 48
+    }
+}
+
+val LocalSnack = staticCompositionLocalOf { SnackController() }
+
+/** Provides a [SnackController] to [content] and draws its snackbar on top, at the bottom of the screen. */
+@Composable
+fun SnackHost(modifier: Modifier = Modifier, bottomPadding: androidx.compose.ui.unit.Dp = 96.dp, content: @Composable () -> Unit) {
+    val controller = remember { SnackController() }
+    CompositionLocalProvider(LocalSnack provides controller) {
+        Box(modifier) {
+            content()
+            GlassSnackbarHost(
+                message = controller.current,
+                onAction = controller::dismiss,
+                onTimeout = controller::dismiss,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(start = 16.dp, end = 16.dp, bottom = bottomPadding),
+            )
+        }
+    }
+}
+
