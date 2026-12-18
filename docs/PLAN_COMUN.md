@@ -14,7 +14,7 @@ Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que
 | 7 | `SectionTitle`/`TextAction` únicos; `RestoreRow`, `WelcomeCard` con ranuras | M / N / L | todas | hecho: SectionTitle (el de Cemail es el común), TextAction, RestoreRow, WelcomeCard (812bc47) |
 | 8 | Iconos: `Icons.kt` de L (= copia de N) a `KitIcons`; quitar redefiniciones de M y H | N | todas | hecho en N, L, H (d97962b); Cemail tiene su propio juego (CemailIcons), sin duplicados con el kit |
 | 9 | `DateTimeDialog` | N (= M al 90 %) | M | hecho (022a7a2) |
-| 10 | `SlidingPill` (arrastre de la píldora inferior) | N/L | N, L | APLAZADO: mecánicas distintas (N huecos fijos, L segmentos medidos y de ancho variable); unificar cambia el arrastre y exige probarlo en emulador |
+| 10 | `SlidingPill` (arrastre de la píldora inferior) | N/L | N, L | HECHO en N y L: segmentos medidos con ancla (el mecanismo de L) en el kit; con huecos iguales es el de N. Probado con arrastre real en emulador, S26 y tableta |
 | 11 | Backup: UI común (`BackupController`, `BackupPage`, `BackupDialogs` en `ui/settings/BackupUi.kt`) | L | N, L; M después | HECHO en L y N (a27bf1c, probado en emulador: guardar y restaurar). M HECHO (modo sin secciones: restauración simple; «cuentas por añadir» sigue en Cemail). Nota: el estado de los diálogos ya no se guarda al girar la pantalla (N lo hacía con rememberSaveable) |
 | 12 | `setSettingsDock` vía `CommonKeys` | H | M, N, L | hecho en M, N y H; L guarda en DataStore y no usa CommonKeys |
 
