@@ -11,7 +11,7 @@ Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que
 | 4 | `TwoPane<K>(list, openKey, emptyIcon, emptyText, pane)` + usar `WindowTokens.expandedWidth` | N (`ui/Panes.kt`) | M; luego L y H si quieren tableta | M y N hechos (kit TwoPane, 2d93c7e); L y H no |
 | 5 | `DrawerRow` / `DrawerSettingsButton` (y que M use `GlassDrawerSheet`) | L (`HomeDrawer.kt`) | M, N, H | M, N, L hechos (a1a0b66); H hecho |
 | 6 | Filas de ajustes con resumen/elección/divisor/título de grupo (`SettingsRow`, `SettingsChoiceRow`, `SettingsGroup`) | L | M, N, H cuando las necesiten | L hecho (4605eca); M, N, H aún no las usan |
-| 7 | `SectionTitle`/`TextAction` únicos; `RestoreRow`, `WelcomeCard` con ranuras | M / N / L | todas | pendiente |
+| 7 | `SectionTitle`/`TextAction` únicos; `RestoreRow`, `WelcomeCard` con ranuras | M / N / L | todas | hecho: SectionTitle (el de Cemail es el común), TextAction, RestoreRow, WelcomeCard (812bc47) |
 | 8 | Iconos: `Icons.kt` de L (= copia de N) a `KitIcons`; quitar redefiniciones de M y H | N | todas | pendiente |
 | 9 | `DateTimeDialog` | N (= M al 90 %) | M | pendiente |
 | 10 | `SlidingPill` (arrastre de la píldora inferior) | N/L | N, L | pendiente |
