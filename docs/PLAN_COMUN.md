@@ -5,7 +5,7 @@ Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que
 
 | # | Pieza (API en CeKit) | Referencia | Migran | Estado |
 |---|---|---|---|---|
-| 1 | `SettingsShell` (píldora atrás+título, transición por profundidad, columna con scroll, Dockable, `overlay` para diálogos) + `rememberRawText(R.raw.changelog)` | H/N (idénticas) | M, N, H, y L (sustituye `SettingsScaffold` en lo común: píldora, scroll, transición) | H y N migradas; M y L pendientes |
+| 1 | `SettingsShell` (píldora atrás+título, transición por profundidad, columna con scroll, Dockable, `overlay` para diálogos) + `rememberRawText(R.raw.changelog)` | H/N (idénticas) | M, N, H, y L (sustituye `SettingsScaffold` en lo común: píldora, scroll, transición) | H, N, M y L (pantalla principal) migradas; L: AccountsScreen y CalendarsScreen aún con SettingsScaffold |
 | 2 | `CeHeader(start, title, end, subtitle?)` | M (`CenteredHeader`, único que centra de verdad) | N, L (`HomeTopBar`), H | pendiente |
 | 3 | `GlassSnackbarHost` + `SnackbarManager` + `EmptyState` | L (`ui/Feedback.kt`) | M (UndoBar, 7 Toast), N (Material SnackbarHost + 6 Toast), H | pendiente |
 | 4 | `TwoPane<K>(list, openKey, emptyIcon, emptyText, pane)` + usar `WindowTokens.expandedWidth` | N (`ui/Panes.kt`) | M; luego L y H si quieren tableta | pendiente |

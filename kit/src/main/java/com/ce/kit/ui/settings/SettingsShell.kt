@@ -31,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ce.kit.R
@@ -51,6 +54,7 @@ import com.ce.kit.ui.glass.softBounceSpring
  * [onBack] is the pill's arrow and the system Back (the app decides: up one page, or leave Settings).
  * [background] false when the app already draws the glass background behind every screen (a shared backdrop): the
  * shell then adds none, so there is no seam between screens.
+ * [modalOpen]: while a dialog is open, the page is hidden from accessibility services.
  * [overlay] draws on top of everything, outside the scroll: dialogs go there, because GlassDialog fills its container.
  */
 @Composable
@@ -63,20 +67,23 @@ fun <R> SettingsShell(
     onDock: (Int) -> Unit,
     overlay: @Composable BoxScope.() -> Unit = {},
     background: Boolean = true,
+    modalOpen: Boolean = false,
     page: @Composable ColumnScope.(R) -> Unit,
 ) {
     BackHandler(onBack = onBack)
     val frame: @Composable BoxScope.() -> Unit = {
         Dockable(dock, onDock) {
             Column(
-                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 8.dp),
+                Modifier.fillMaxSize()
+                    .then(if (modalOpen) Modifier.clearAndSetSemantics { } else Modifier)
+                    .windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 GlassPill(Modifier.padding(horizontal = 12.dp).fillMaxWidth()) {
                     PillIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back), onBack)
                     Text(
                         title,
-                        Modifier.weight(1f).padding(horizontal = 8.dp),
+                        Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
                         style = MaterialTheme.typography.titleMedium,
                         color = onBackdrop(MaterialTheme.colorScheme.onSurface),
                         maxLines = 1,
