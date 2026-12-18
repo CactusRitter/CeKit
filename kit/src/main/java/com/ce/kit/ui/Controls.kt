@@ -389,15 +389,6 @@ fun ColorSwatch(color: Color, selected: Boolean, label: String, onClick: () -> U
     }
 }
 
-@Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-    )
-}
 
 @Composable
 fun HairlineDivider(modifier: Modifier = Modifier) {
@@ -425,3 +416,17 @@ fun Modifier.dimmed(dim: Boolean): Modifier = if (dim) alpha(0.55f) else this
 /** Retro 98 draws chips and buttons as straight, bevelled buttons; every other look keeps its round ones. */
 @Composable
 private fun isRetro(): Boolean = com.ce.kit.ui.theme.LocalSkin.current.let { it.skin == com.ce.kit.ui.theme.Skin.RETRO && it.bevel.size >= 4 }
+
+/** Title of a group in a list or menu: accent colour, no capitals. The same in every Ce app. */
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier.padding(start = 8.dp, top = 8.dp),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
+fun SectionTitle(@androidx.annotation.StringRes text: Int, modifier: Modifier = Modifier) = SectionTitle(stringResource(text), modifier)
