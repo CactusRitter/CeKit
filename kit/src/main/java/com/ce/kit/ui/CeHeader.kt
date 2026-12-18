@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ce.kit.ui.glass.onBackdrop
 
 /** Height of the top row of every Ce screen. */
@@ -65,12 +68,24 @@ fun CeHeader(
 
 /**
  * The usual title for [CeHeader]: big and bold, with an optional small [subtitle] under it (its colour is
- * [subtitleColor], the error colour for a failure).
+ * [subtitleColor], the error colour for a failure). With [shrinkToFit] a title that is too long gets smaller (down to
+ * 16 sp) before it is cut.
  */
 @Composable
-fun CeHeaderTitle(text: String, subtitle: String? = null, subtitleColor: Color = Color.Unspecified) {
+fun CeHeaderTitle(text: String, subtitle: String? = null, subtitleColor: Color = Color.Unspecified, shrinkToFit: Boolean = false) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        if (shrinkToFit) BasicText(
+            text,
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.Bold,
+                color = onBackdrop(MaterialTheme.colorScheme.onSurface),
+                textAlign = TextAlign.Center,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = MaterialTheme.typography.headlineSmall.fontSize),
+        ) else Text(
             text,
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
