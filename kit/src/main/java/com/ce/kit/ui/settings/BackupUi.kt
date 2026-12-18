@@ -30,6 +30,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -60,6 +61,8 @@ class BackupTexts(
     @StringRes val tooNew: Int,
     /** "The copy failed: %1$s". */
     @StringRes val failed: Int,
+    /** Only when the app has no [BackupSection]s: the question of the restore dialog (nothing to choose, just confirm). */
+    @StringRes val restoreBody: Int = 0,
 )
 
 /** What an app does with its own backup file; the common controller only asks and shows the text it returns. */
@@ -107,7 +110,7 @@ class BackupController(
     fun run(block: suspend () -> String) {
         working = true
         message = null
-        scope.launch {
+        scope.launch(Dispatchers.Main) {
             message = try {
                 block()
             } catch (e: NotABackupException) {
@@ -126,15 +129,19 @@ class BackupController(
     }
 
     fun openCreate() {
+        // No sections: nothing to choose, straight to the file picker.
+        if (sections.isEmpty()) { chosen = emptySet(); launchCreate?.invoke(ops.fileName(chosen, today())); return }
         selected = sections.map { it.id }.toSet()
         creating = true
     }
+
+    private fun today() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
 
     fun confirmCreate() {
         creating = false
         // A sub-option only counts while its parent is checked.
         chosen = selected.filter { id -> sections.first { it.id == id }.parent.let { it == null || it in selected } }.toSet()
-        launchCreate?.invoke(ops.fileName(chosen, SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())))
+        launchCreate?.invoke(ops.fileName(chosen, today()))
     }
 
     fun export(uri: Uri) = run { ops.export(uri, chosen) }
@@ -156,11 +163,30 @@ class BackupController(
     }
 }
 
+/** [scope]: where the work runs; give the app's own when the work must survive the screen being recreated (a restore that changes the language). */
 @Composable
-fun rememberBackupController(ops: BackupOps, sections: List<BackupSection>, texts: BackupTexts): BackupController {
-    val scope = rememberCoroutineScope()
+fun rememberBackupController(ops: BackupOps, sections: List<BackupSection>, texts: BackupTexts, scope: CoroutineScope? = null): BackupController {
+    val scope = scope ?: rememberCoroutineScope()
     val resources = LocalResources.current
     return remember(ops) { BackupController(ops, sections, texts, scope, resources) }
+}
+
+/** The two file pickers of the backup, for a screen that draws its own buttons. They feed [controller]. */
+class BackupFiles(val create: () -> Unit, val restore: () -> Unit)
+
+@Composable
+fun rememberBackupFiles(controller: BackupController): BackupFiles {
+    val createLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) controller.export(uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) controller.onPicked(uri)
+    }
+    // The create dialog asks the page to open the file picker.
+    controller.launchCreate = { name -> createLauncher.launch(name) }
+    // Any file: some devices label a .zip with another type (x-zip, x-compressed…) and the picker would grey it
+    // out. The app's inspect checks that it is its own backup and says so if it is not.
+    return remember(controller) { BackupFiles(create = controller::openCreate, restore = { importLauncher.launch(arrayOf("*/*")) }) }
 }
 
 /**
@@ -171,14 +197,7 @@ fun rememberBackupController(ops: BackupOps, sections: List<BackupSection>, text
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BackupPage(controller: BackupController, extra: @Composable (enabled: Boolean) -> Unit = {}) {
-    val createLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) controller.export(uri)
-    }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) controller.onPicked(uri)
-    }
-    // The create dialog asks the page to open the file picker.
-    controller.launchCreate = { name -> createLauncher.launch(name) }
+    val files = rememberBackupFiles(controller)
     val working = controller.working
     val texts = controller.texts
 
@@ -186,12 +205,8 @@ fun BackupPage(controller: BackupController, extra: @Composable (enabled: Boolea
         Text(stringResource(texts.title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(texts.summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceChip(stringResource(texts.create), selected = false, enabled = !working) { controller.openCreate() }
-            ChoiceChip(stringResource(texts.import), selected = false, enabled = !working) {
-                // Any file: some devices label a .zip with another type (x-zip, x-compressed…) and the picker would grey it
-                // out. The app's inspect checks that it is its own backup and says so if it is not.
-                importLauncher.launch(arrayOf("*/*"))
-            }
+            ChoiceChip(stringResource(texts.create), selected = false, enabled = !working) { files.create() }
+            ChoiceChip(stringResource(texts.import), selected = false, enabled = !working) { files.restore() }
             extra(!working)
         }
         val status = if (working) stringResource(texts.working) else controller.message
@@ -231,9 +246,9 @@ fun BackupDialogs(controller: BackupController) {
     GlassDialog(
         visible = controller.restoring,
         title = stringResource(texts.restoreTitle),
-        message = "",
+        message = if (controller.sections.isEmpty() && texts.restoreBody != 0) stringResource(texts.restoreBody) else "",
         confirmLabel = stringResource(texts.restoreConfirm),
-        confirmEnabled = controller.selected.isNotEmpty(),
+        confirmEnabled = controller.sections.isEmpty() || controller.selected.isNotEmpty(),
         onDismiss = { controller.restoring = false },
         onConfirm = controller::confirmRestore,
     ) {
