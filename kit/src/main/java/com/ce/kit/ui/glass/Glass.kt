@@ -348,6 +348,7 @@ fun PillIcon(
     tintOverride: Color? = null,
     /** false when something else (a sliding indicator) draws the highlight behind the icon. */
     showBackground: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
@@ -358,7 +359,7 @@ fun PillIcon(
     )
     val shape = LocalSkin.current.shape(CircleShape)
     Box(
-        Modifier
+        modifier
             .pressScale(0.85f)
             .size(width = width, height = 48.dp)
             .clip(shape)
