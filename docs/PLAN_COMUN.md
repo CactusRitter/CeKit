@@ -15,7 +15,7 @@ Un paso = una pieza en CeKit, una app de referencia (de donde se saca) y las que
 | 8 | Iconos: `Icons.kt` de L (= copia de N) a `KitIcons`; quitar redefiniciones de M y H | N | todas | hecho en N, L, H (d97962b); Cemail tiene su propio juego (CemailIcons), sin duplicados con el kit |
 | 9 | `DateTimeDialog` | N (= M al 90 %) | M | hecho (022a7a2) |
 | 10 | `SlidingPill` (arrastre de la píldora inferior) | N/L | N, L | APLAZADO: mecánicas distintas (N huecos fijos, L segmentos medidos y de ancho variable); unificar cambia el arrastre y exige probarlo en emulador |
-| 11 | Backup: UI común (`BackupController` de L como base) | L | M, N | pendiente, el mayor; ver TRASPASO.md (estudio de BackupController) |
+| 11 | Backup: UI común (`BackupController`, `BackupPage`, `BackupDialogs` en `ui/settings/BackupUi.kt`) | L | N, L; M después | HECHO en L y N (a27bf1c, probado en emulador: guardar y restaurar). Pendiente M: conserva su restauración simple (sin casillas) y «cuentas por añadir». Nota: el estado de los diálogos ya no se guarda al girar la pantalla (N lo hacía con rememberSaveable) |
 | 12 | `setSettingsDock` vía `CommonKeys` | H | M, N, L | hecho en M, N y H; L guarda en DataStore y no usa CommonKeys |
 
 Normas: textos solo en `values`/`values-es`/`values-de`; sin publicar; cada paso se prueba en emulador con la app migrada antes de cerrarlo.
