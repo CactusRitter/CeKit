@@ -15,6 +15,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `notify` | canales de notificación | sí | no | sí |
 | kit `settings/CommonSettings`, `CeKit` | ajustes comunes e inicio en Application | ambos | ambos | solo CeKit |
 | kit `ui/Dockable`, `ui/Centered` | columna de pantalla ancha (Ajustes a izq./centro/dcha.) | ambos | ambos | sí |
+| kit `ui/settings/orderedSettingsRows` | orden común de la lista principal de Ajustes: Apariencia, Copia de seguridad, filas propias, Actualizaciones, Diagnóstico | Cemail, Cenotes, Cehome, Celander | | sí |
 | kit `ui/glass/SlidingPill` | píldora deslizante: segmentos medidos, resorte, ancla durante el arrastre, hápticos, separador y `trailing` fuera del arrastre | Cenotes (vista), Celander (navegación) | | sí |
 | kit `ui/settings/SettingsShell`, `rememberRawText` | armazón de Ajustes (píldora, transición, scroll, dock, overlay; `background=false` con fondo compartido; `modalOpen`) | Cehome, Cenotes, Cemail | Celander (solo la pantalla principal) | sí |
 | kit `ui/settings/SideChoiceCard` | tarjeta «lado» Izquierda/Derecha, solo en pantalla ancha | Cemail (lista) | no | Cehome (panel de aparato, pendiente) |
