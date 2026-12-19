@@ -125,3 +125,10 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
 fun SettingsDivider() {
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
+
+/**
+ * Order of the main Settings page, the same in every app (César, 2026-12-19): what all apps share first (Appearance, then
+ * Backup), then the app's own rows (most useful first), and at the end Updates and, last, Diagnostics.
+ */
+fun <T> orderedSettingsRows(appearance: T, backup: T, own: List<T>, updates: T, diagnostics: T): List<T> =
+    listOf(appearance, backup) + own + listOf(updates, diagnostics)
