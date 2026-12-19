@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** A newer version of Cenotes published on GitHub; [size] is the APK's size in bytes (0 if GitHub did not say). */
+/** A newer version of the app published on GitHub; [size] is the APK's size in bytes (0 if GitHub did not say). */
 data class AppUpdate(val version: String, val apkUrl: String, val pageUrl: String, val notes: String = "", val size: Long = 0)
 
 /** Where the download of a newer version stands. */
@@ -44,7 +44,7 @@ sealed interface DownloadState {
 
 private data class GitHubAsset(val name: String, val url: String, val size: Long)
 
-// Cenotes reads GitHub's answer with org.json (no serialization plugin); the fields are the same as in Cemail.
+// The app reads GitHub's answer with org.json (no serialization plugin); the fields are the same as in Cemail.
 private data class GitHubRelease(
     val tag: String,
     val page: String,
@@ -90,7 +90,7 @@ object Versions {
 }
 
 /**
- * Looks on GitHub for a newer version of Cenotes (the latest release of the public repository, with its APK), at most
+ * Looks on GitHub for a newer version of the app (the latest release of the public repository, with its APK), at most
  * twice a day, and downloads it for Android to install. GitHub sees the address of the connection and nothing else:
  * no account, no mail. Nothing is installed without the user: Android always asks.
  */

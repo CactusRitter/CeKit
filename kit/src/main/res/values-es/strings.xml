@@ -51,9 +51,9 @@
     <string name="whatsnew_next">Novedades de la %1$s (próxima)</string>
     <string name="whatsnew_earlier">Versiones anteriores</string>
     <string name="whatsnew_none">Sin notas para esta versión.</string>
-    <string name="update_title">Cenotes %1$s está disponible</string>
+    <string name="update_title">%1$s %2$s está disponible</string>
     <string name="update_body">Descárgala y Android te pedirá instalarla. Tus datos y ajustes se quedan como están.</string>
-    <string name="update_allow">Primero permite instalar apps desde Cenotes en la pantalla que se ha abierto; después vuelve y pulsa Descargar otra vez.</string>
+    <string name="update_allow">Primero permite instalar apps desde %1$s en la pantalla que se ha abierto; después vuelve y pulsa Descargar otra vez.</string>
     <string name="update_download">Descargar</string>
     <string name="update_later">Ahora no</string>
     <string name="update_install">Instalar</string>

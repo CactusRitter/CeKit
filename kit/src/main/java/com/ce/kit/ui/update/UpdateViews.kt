@@ -37,7 +37,7 @@ import com.ce.kit.ui.glass.popIn
 import com.ce.kit.ui.glass.pressScale
 
 /**
- * At the top of the Inbox (and in Settings → Updates) when GitHub has a newer Cenotes: download it, with its progress
+ * At the top of the Inbox (and in Settings → Updates) when GitHub has a newer version of the app: download it, with its progress
  * shown here (no notification), then Android asks to install it. Or not now.
  */
 @Composable
@@ -76,7 +76,7 @@ fun UpdateBanner(modifier: Modifier = Modifier, allowLater: Boolean = true) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(stringResource(R.string.update_title, shown.version), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.update_title, CeKit.config.appName, shown.version), style = MaterialTheme.typography.titleSmall)
         when (state) {
             is DownloadState.Downloading -> {
                 val fraction = if (state.total > 0) state.bytes.toFloat() / state.total else 0f
@@ -118,7 +118,7 @@ fun UpdateBanner(modifier: Modifier = Modifier, allowLater: Boolean = true) {
                 }
             }
             DownloadState.Idle -> {
-                BannerText(stringResource(if (needsPermission) R.string.update_allow else R.string.update_body))
+                BannerText(if (needsPermission) stringResource(R.string.update_allow, CeKit.config.appName) else stringResource(R.string.update_body))
                 Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BannerButton(stringResource(R.string.update_download), onClick = start)
                     if (allowLater) BannerButton(stringResource(R.string.update_later), main = false) { updates.setAside(shown) }
