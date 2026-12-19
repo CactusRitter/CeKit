@@ -379,13 +379,16 @@ fun PillTab(
     selected: Boolean,
     onClick: () -> Unit,
     width: Dp = 68.dp,
+    /** False inside a [SlidingPill], which draws the capsule itself. */
+    showBackground: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (selected) colors.primaryContainer else Color.Transparent, glassSpring(), label = "tabBg")
+    val container by animateColorAsState(if (selected && showBackground) colors.primaryContainer else Color.Transparent, glassSpring(), label = "tabBg")
     val tint by animateColorAsState(if (selected) colors.primary else colors.onSurface, glassSpring(), label = "tabTint")
     val shape = LocalSkin.current.shape(CircleShape)
     androidx.compose.foundation.layout.Column(
-        Modifier
+        modifier
             .pressScale(0.9f)
             .size(width = width, height = 56.dp)
             .clip(shape)
