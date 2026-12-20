@@ -68,6 +68,9 @@ fun <R> SettingsShell(
     overlay: @Composable BoxScope.() -> Unit = {},
     background: Boolean = true,
     modalOpen: Boolean = false,
+    /** A line under the title (what these settings belong to, or an error for a moment). */
+    subtitle: String? = null,
+    subtitleColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
     page: @Composable ColumnScope.(R) -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -82,7 +85,7 @@ fun <R> SettingsShell(
                 // No bar: the back button sits where every screen has its button, the title in the middle.
                 CeHeader(
                     start = { GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back), onBack) },
-                    title = { com.ce.kit.ui.CeHeaderTitle(title, shrinkToFit = true) },
+                    title = { com.ce.kit.ui.CeHeaderTitle(title, subtitle, subtitleColor, shrinkToFit = true) },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
                 AnimatedContent(

@@ -1,5 +1,6 @@
 package com.ce.kit.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import kotlinx.coroutines.currentCoroutineContext
@@ -59,7 +60,8 @@ fun <T : Any> CePages(page: T?, modifier: Modifier = Modifier, content: @Composa
         },
         contentAlignment = Alignment.TopStart,
         label = "pages",
-    ) { content(it) } }
+        // A layer of its own: moving a page moves its picture, instead of drawing all its glass again in every frame.
+    ) { Box(Modifier.graphicsLayer { }) { content(it) } } }
 }
 
 /** A whole screen that opens over the one below when [value] is not null (a device, a routine): see [CePages]. */

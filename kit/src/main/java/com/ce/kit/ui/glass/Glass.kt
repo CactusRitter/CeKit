@@ -1,5 +1,6 @@
 package com.ce.kit.ui.glass
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -275,6 +276,8 @@ fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     Box(
         modifier
             .fillMaxSize()
+            // The blobs are wider than the screen: without this, a screen that slides tints the one beside it.
+            .clipToBounds()
             .drawBehind {
                 drawRect(Brush.verticalGradient(glass.gradient))
                 glass.blobs.forEach { blob ->
