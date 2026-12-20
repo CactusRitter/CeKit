@@ -390,7 +390,7 @@ fun PillTab(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    width: Dp = 68.dp,
+    width: Dp = 76.dp,
     /** False inside a [SlidingPill], which draws the capsule itself. */
     showBackground: Boolean = true,
     modifier: Modifier = Modifier,
