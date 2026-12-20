@@ -1,6 +1,6 @@
 package com.ce.kit.ui
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -111,9 +111,9 @@ fun CeSearchHeader(
 
 /**
  * For a row that scrolls sideways: the edge with more behind it fades out, so the last item does not look cut off.
- * Goes before `horizontalScroll`.
+ * Goes before `horizontalScroll`, or on a `LazyRow` with its state.
  */
-fun Modifier.fadingSides(state: ScrollState, width: Dp = 28.dp): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+fun Modifier.fadingSides(state: ScrollableState, width: Dp = 28.dp): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
         val w = width.toPx()
