@@ -1,5 +1,6 @@
 package com.ce.kit.ui
 
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
@@ -60,14 +61,23 @@ fun <T : Any> CePages(page: T?, modifier: Modifier = Modifier, content: @Composa
         },
         contentAlignment = Alignment.TopStart,
         label = "pages",
-        // A layer of its own: moving a page moves its picture, instead of drawing all its glass again in every frame.
-    ) { Box(Modifier.graphicsLayer { }) { content(it) } } }
+        // While it moves, a page is a picture that is drawn once: not all its glass and shadows again in every frame.
+    ) { Box(Modifier.graphicsLayer {
+        compositingStrategy = if (transition.currentState != transition.targetState) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }) { content(it) } } }
 }
 
-/** A whole screen that opens over the one below when [value] is not null (a device, a routine): see [CePages]. */
+/**
+ * A whole screen that opens over the one below when [value] is not null (a device, a routine): see [CePages].
+ * It has a background of its own, so its glass does not blur what the screen below gave to blur: that would show the
+ * hidden screen through the cards, and work it out again in every frame.
+ */
 @Composable
 fun <T : Any> CeOverlay(value: T?, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) =
-    CePages(value, modifier) { if (it != null) content(it) else Spacer(Modifier.fillMaxSize()) }
+    CePages(value, modifier) {
+        if (it == null) Spacer(Modifier.fillMaxSize())
+        else CompositionLocalProvider(com.ce.kit.ui.glass.LocalHazeState provides null) { content(it) }
+    }
 
 /** One thing takes the place of another (a title, a state, the device of a panel): they cross-fade and the size follows. */
 @Composable
