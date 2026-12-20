@@ -80,7 +80,6 @@ fun <R> SettingsShell(
                 Modifier.fillMaxSize()
                     .then(if (modalOpen) Modifier.clearAndSetSemantics { } else Modifier)
                     .windowInsetsPadding(WindowInsets.safeDrawing),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // No bar: the back button sits where every screen has its button, the title in the middle.
                 CeHeader(
@@ -104,7 +103,8 @@ fun <R> SettingsShell(
                 ) { target ->
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                            .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
+                            // The space under the header scrolls too: without it the shadow of a first card is cut straight.
+                            .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) { page(target) }
                 }

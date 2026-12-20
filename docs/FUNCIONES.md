@@ -16,7 +16,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `notify` | canales de notificación | sí | no | sí |
 | kit `settings/CommonSettings`, `CeKit` | ajustes comunes e inicio en Application | ambos | ambos | solo CeKit |
 | kit `ui/Dockable`, `ui/Centered` | columna de pantalla ancha (Ajustes a izq./centro/dcha.) | ambos | ambos | sí |
-| kit `ui/settings/orderedSettingsRows` | orden común de la lista principal de Ajustes: Apariencia, Copia de seguridad, filas propias, Actualizaciones, Diagnóstico | Cemail, Cenotes, Cehome, Celander | | sí |
+| kit `ui/settings/orderedSettingsRows` | orden común de la lista principal de Ajustes: Apariencia, filas propias, Actualizaciones, Copia de seguridad, Diagnóstico | Cemail, Cenotes, Cehome, Celander | | sí |
 | kit `ui/glass/SlidingPill` | píldora deslizante: segmentos medidos, resorte, ancla durante el arrastre, hápticos, separador y `trailing` fuera del arrastre | Cenotes (vista), Celander (navegación) | | sí |
 | kit `ui/CeBars` (`CeBackHeader`, `CeSearchHeader`, `fadingSides`) | cabecera de volver, cabecera de búsqueda y borde difuminado de filas deslizables | Cemail, Cenotes, Celander, Cehome | | sí |
 | kit `ui/CeRadius`, `CeFabSize` | radios de esquina por función y tamaño del botón flotante | las cuatro | | sí |

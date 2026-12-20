@@ -128,8 +128,8 @@ fun SettingsDivider() {
 }
 
 /**
- * Order of the main Settings page, the same in every app (César, 2026-12-19): what all apps share first (Appearance, then
- * Backup), then the app's own rows (most useful first), and at the end Updates and, last, Diagnostics.
+ * Order of the main Settings page, the same in every app (César, 2026-12-20): Appearance, then the app's own rows (most
+ * useful first), and at the end Updates, Backup and, last, Diagnostics.
  */
 fun <T> orderedSettingsRows(appearance: T, backup: T, own: List<T>, updates: T, diagnostics: T): List<T> =
-    listOf(appearance, backup) + own + listOf(updates, diagnostics)
+    listOf(appearance) + own + listOf(updates, backup, diagnostics)
