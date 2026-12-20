@@ -6,6 +6,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 |---|---|---|---|---|
 | kit `ui/glass` | superficies de cristal, GlassSwitch/Slider/Progress, TaskCheckbox, `GlassPill` (con `PillIcon`, o `PillTab` con nombre para barras inferiores), sombras, movimiento | sí | sí | sí |
 | kit `ui` | GlassDialog/Sheet/Menu/Drawer/TextField, SoftButton, AccentButton, chips, WheelPicker, Haptics, iconos, CeSizes | sí | sí | sí |
+| kit `ui/CeMotion.kt` | nada aparece ni se va de golpe: `CeOverlay` (pantalla entera sobre otra), `CePages` (páginas de un sitio), `CeSwap` (una cosa por otra), `CeReveal` (bloque que se abre en su sitio), `CeLeaving` (envuelve un GlassDialog/GlassSheet que sale de un `if` o `?.let`, para que se vea cerrarse), `CeItem` (fila de lista o cuadrícula; necesita `key`), `animatedFill` (fondo que a veces no está) | sí | sí | sí |
 | kit `ui/theme` | CeTheme, Skin, Appearance, acentos | sí | sí | sí |
 | kit `ui/settings` | AppearancePage, SettingsCard, SwitchRow, ChoiceChip, IconBubble, BigRow | sí | sí | sí |
 | kit `ui/update`, `update` | UpdateBanner, UpdatesPage, DiagnosticsPage, WhatsNew, notas de versión | sí | sí | sí |

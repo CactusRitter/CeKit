@@ -65,6 +65,9 @@ fun GlassDialog(
     val open = visible && LocalOverlayOpen.current
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = open
+    // The words stay as they were while it leaves: the caller has often let go of the name in them by then.
+    val words = remember { arrayOf(title, message, confirmLabel) }
+    if (open) { words[0] = title; words[1] = message; words[2] = confirmLabel }
     // On its way out it answers no more taps: one confirmation, one action.
     val dismiss = { if (open) onDismiss() }
     val currentDismiss by androidx.compose.runtime.rememberUpdatedState(dismiss)
@@ -99,9 +102,9 @@ fun GlassDialog(
                     .glass(RoundedCornerShape(CeRadius.card), GlassKind.Menu, elevation = 10.dp),
             ) {
                 Column(Modifier.padding(start = 24.dp, end = 16.dp, top = 24.dp, bottom = 12.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, color = colors.onSurface, modifier = Modifier.padding(end = 8.dp))
-                    if (message.isNotEmpty()) Text(
-                        message,
+                    Text(words[0], style = MaterialTheme.typography.titleLarge, color = colors.onSurface, modifier = Modifier.padding(end = 8.dp))
+                    if (words[1].isNotEmpty()) Text(
+                        words[1],
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp, end = 8.dp),
@@ -113,7 +116,7 @@ fun GlassDialog(
                     ) {
                         TextAction(cancelLabel, onClick = dismiss)
                         TextAction(
-                            confirmLabel,
+                            words[2],
                             onClick = { if (confirmEnabled && open) onConfirm() },
                             color = if (!confirmEnabled) colors.onSurfaceVariant.copy(alpha = 0.5f) else if (destructive) colors.error else colors.primary,
                         )
