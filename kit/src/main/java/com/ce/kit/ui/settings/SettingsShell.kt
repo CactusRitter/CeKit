@@ -82,16 +82,7 @@ fun <R> SettingsShell(
                 // No bar: the back button sits where every screen has its button, the title in the middle.
                 CeHeader(
                     start = { GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back), onBack) },
-                    title = {
-                        Text(
-                            title,
-                            Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = onBackdrop(MaterialTheme.colorScheme.onSurface),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+                    title = { com.ce.kit.ui.CeHeaderTitle(title, shrinkToFit = true) },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
                 AnimatedContent(
