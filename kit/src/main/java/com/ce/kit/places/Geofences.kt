@@ -7,8 +7,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import com.ce.kit.log.AppLog
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
@@ -51,6 +53,10 @@ object Geofences {
         return has(Manifest.permission.ACCESS_FINE_LOCATION) &&
             (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || has(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
     }
+
+    /** Whether Android can watch places at all: not while the location, or its "Location Accuracy", is off in its settings. */
+    fun available(context: Context): Boolean =
+        context.getSystemService(LocationManager::class.java)?.let { LocationManagerCompat.isLocationEnabled(it) && it.isProviderEnabled(LocationManager.NETWORK_PROVIDER) } == true
 
     /** Watches [fences] and nothing else. Call after any change and when the app starts: a restart forgets them. */
     @SuppressLint("MissingPermission") // checked by allowed()
