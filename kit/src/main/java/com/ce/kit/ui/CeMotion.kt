@@ -1,5 +1,9 @@
 package com.ce.kit.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import kotlinx.coroutines.currentCoroutineContext
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -41,8 +45,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun <T : Any> CePages(page: T?, modifier: Modifier = Modifier, content: @Composable (T?) -> Unit) {
     val motion = LocalMotion.current
-    AnimatedContent(
-        page, modifier,
+    // The Box takes [modifier]: an AnimatedContent with a minimum size centres what is smaller while it changes size.
+    Box(modifier) { AnimatedContent(
+        page,
         transitionSpec = {
             val size = SizeTransform(clip = false) { _, _ -> motion.standard() }
             when {
@@ -54,13 +59,13 @@ fun <T : Any> CePages(page: T?, modifier: Modifier = Modifier, content: @Composa
         },
         contentAlignment = Alignment.TopStart,
         label = "pages",
-    ) { content(it) }
+    ) { content(it) } }
 }
 
-/** A screen that opens over the one below when [value] is not null (a device, a routine): see [CePages]. */
+/** A whole screen that opens over the one below when [value] is not null (a device, a routine): see [CePages]. */
 @Composable
 fun <T : Any> CeOverlay(value: T?, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) =
-    CePages(value, modifier) { if (it != null) content(it) }
+    CePages(value, modifier) { if (it != null) content(it) else Spacer(Modifier.fillMaxSize()) }
 
 /** One thing takes the place of another (a title, a state, the device of a panel): they cross-fade and the size follows. */
 @Composable
@@ -72,13 +77,13 @@ fun <T> CeSwap(
     content: @Composable (T) -> Unit,
 ) {
     val motion = LocalMotion.current
-    AnimatedContent(
-        target, modifier,
+    Box(modifier, contentAlignment) { AnimatedContent(
+        target,
         transitionSpec = { fadeIn(motion.fade(MotionTokens.MEDIUM)) togetherWith fadeOut(motion.fade()) using SizeTransform(clip = false) { _, _ -> motion.standard() } },
         contentAlignment = contentAlignment,
         contentKey = contentKey,
         label = "swap",
-    ) { content(it) }
+    ) { content(it) } }
 }
 
 /** A block that opens in place when [value] is not null and closes with the last value it had. */
@@ -118,7 +123,8 @@ fun <T : Any> CeLeaving(value: T?, content: @Composable (T) -> Unit) {
     LaunchedEffect(value) {
         layers.forEach { it.open = false }
         if (value != null) layers += Layer(value)
-        delay(LEAVE_MILLIS)
+        // Android's own animation speed (developer options) stretches the exits too.
+        delay((LEAVE_MILLIS * (currentCoroutineContext()[MotionDurationScale]?.scaleFactor ?: 1f)).toLong())
         layers.removeAll { !it.open }
     }
     layers.forEach { layer ->
