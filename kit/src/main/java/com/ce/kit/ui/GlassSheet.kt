@@ -323,7 +323,7 @@ fun GlassSheet(
                     .fillMaxWidth()
                     .then(if (expandable) Modifier.fillMaxHeight() else Modifier)
                     .glass(
-                        if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                        if (floating) RoundedCornerShape(CeRadius.card) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                         GlassKind.Menu, elevation = 10.dp,
                     ),
             ) {

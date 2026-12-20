@@ -1,5 +1,6 @@
 package com.ce.kit.ui.settings
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -44,7 +45,7 @@ import com.ce.kit.ui.theme.LocalSkin
 @Composable
 fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp), GlassKind.Card).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier.fillMaxWidth().glass(RoundedCornerShape(CeRadius.panel), GlassKind.Card).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
@@ -61,7 +62,7 @@ fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean)
     Row(
         Modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(24.dp), GlassKind.Card)
+            .glass(RoundedCornerShape(CeRadius.panel), GlassKind.Card)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +123,7 @@ fun BigRow(
             .fillMaxWidth()
             // Every row the same height, however long its texts are.
             .heightIn(min = BigRowHeight)
-            .glass(RoundedCornerShape(28.dp), GlassKind.Card)
+            .glass(RoundedCornerShape(CeRadius.card), GlassKind.Card)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 14.dp, end = 12.dp, top = verticalPadding, bottom = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,

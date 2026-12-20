@@ -43,7 +43,7 @@ fun GlassTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = LocalSkin.current.shape(RoundedCornerShape(16.dp))
+    val shape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.tile))
     androidx.compose.foundation.layout.Row(
         modifier
             .fillMaxWidth()

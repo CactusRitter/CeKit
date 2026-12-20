@@ -60,7 +60,7 @@ fun GlassDrawerSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() 
                 .fillMaxWidth(0.82f)
                 // Swallows taps on the panel so only the area around it closes the drawer.
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                .glass(RoundedCornerShape(28.dp), GlassKind.Card, elevation = 12.dp)
+                .glass(RoundedCornerShape(CeRadius.card), GlassKind.Card, elevation = 12.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = 16.dp, horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),

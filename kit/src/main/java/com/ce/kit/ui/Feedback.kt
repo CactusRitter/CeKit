@@ -104,7 +104,7 @@ fun GlassSnackbarHost(
                 .fillMaxWidth()
                 .blockTouchesBelow()
                 .semantics { liveRegion = LiveRegionMode.Polite }
-                .glass(RoundedCornerShape(18.dp), GlassKind.Menu, elevation = 10.dp),
+                .glass(RoundedCornerShape(CeRadius.tile), GlassKind.Menu, elevation = 10.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = 4.dp),

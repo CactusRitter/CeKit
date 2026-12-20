@@ -1,5 +1,6 @@
 package com.ce.kit.ui.settings
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -146,7 +147,7 @@ fun AppearancePage(
         )
         // How the glass looks right now: coloured bars behind a floating pill.
         Box(
-            Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.background)
+            Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(CeRadius.panel)).background(MaterialTheme.colorScheme.background)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)) // tinted like the background of the app
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         ) {

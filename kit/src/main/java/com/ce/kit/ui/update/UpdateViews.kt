@@ -1,5 +1,6 @@
 package com.ce.kit.ui.update
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.clickable
 import com.ce.kit.ui.glass.glassSpring
 import com.ce.kit.ui.glass.GlassProgressBar
@@ -71,7 +72,7 @@ fun UpdateBanner(modifier: Modifier = Modifier, allowLater: Boolean = true) {
             .popIn(initialScale = 0.9f)
             .fillMaxWidth()
             .padding(bottom = 12.dp)
-            .glass(RoundedCornerShape(24.dp), GlassKind.Pinned)
+            .glass(RoundedCornerShape(CeRadius.panel), GlassKind.Pinned)
             .animateContentSize(glassSpring())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

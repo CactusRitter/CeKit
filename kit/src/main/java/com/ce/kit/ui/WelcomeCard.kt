@@ -34,7 +34,7 @@ fun WelcomeCard(
     actions: @Composable FlowRowScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier.widthIn(max = 560.dp).fillMaxWidth().blockTouchesBelow().glass(RoundedCornerShape(18.dp), GlassKind.Chrome, elevation = 10.dp)) {
+    Box(modifier.widthIn(max = 560.dp).fillMaxWidth().blockTouchesBelow().glass(RoundedCornerShape(CeRadius.tile), GlassKind.Chrome, elevation = 10.dp)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon()

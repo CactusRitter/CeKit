@@ -1,5 +1,6 @@
 package com.ce.kit.ui.settings
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,7 @@ fun LazyListScope.settingsGroup(title: String, content: @Composable ColumnScope.
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp).semantics { heading() },
             )
             Column(
-                Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp), GlassKind.Card).padding(vertical = 4.dp),
+                Modifier.fillMaxWidth().glass(RoundedCornerShape(CeRadius.panel), GlassKind.Card).padding(vertical = 4.dp),
                 content = content,
             )
         }

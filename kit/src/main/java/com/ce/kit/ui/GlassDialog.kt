@@ -86,7 +86,7 @@ fun GlassDialog(
                         paneTitle = title
                         dialog()
                     }
-                    .glass(RoundedCornerShape(28.dp), GlassKind.Menu, elevation = 10.dp),
+                    .glass(RoundedCornerShape(CeRadius.card), GlassKind.Menu, elevation = 10.dp),
             ) {
                 Column(Modifier.padding(start = 24.dp, end = 16.dp, top = 24.dp, bottom = 12.dp)) {
                     Text(title, style = MaterialTheme.typography.titleLarge, color = colors.onSurface, modifier = Modifier.padding(end = 8.dp))

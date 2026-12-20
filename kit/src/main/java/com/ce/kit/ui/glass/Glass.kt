@@ -324,6 +324,8 @@ fun GlassIconButton(
 
 /** The round glass button of every Ce app, and the height of the pill that sits beside it. */
 val GlassButtonSize = 40.dp
+/** The floating action button (compose, new note) and any button stacked with it. */
+val CeFabSize = 52.dp
 private val GlassPillHeight = 44.dp
 
 /** Floating glass pill holding a few actions or tabs. */

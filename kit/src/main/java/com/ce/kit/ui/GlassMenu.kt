@@ -29,7 +29,7 @@ fun GlassMenu(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier = Mod
         expanded = expanded,
         onDismissRequest = onDismiss,
         modifier = modifier,
-        shape = LocalSkin.current.shape(RoundedCornerShape(20.dp)),
+        shape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.panel)),
         containerColor = LocalGlass.current.menu,
         content = content,
     )
