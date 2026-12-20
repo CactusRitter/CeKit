@@ -1,5 +1,6 @@
 package com.ce.kit.ui
 
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.layout.Box
@@ -144,6 +145,13 @@ fun LazyItemScope.CeItem(content: @Composable () -> Unit) {
 /** [CeItem] for a grid. */
 @Composable
 fun LazyGridItemScope.CeItem(content: @Composable () -> Unit) {
+    val motion = LocalMotion.current
+    Box(Modifier.animateItem(motion.fade(MotionTokens.MEDIUM), motion.standard(), motion.fade())) { content() }
+}
+
+/** [CeItem] for a staggered grid. */
+@Composable
+fun LazyStaggeredGridItemScope.CeItem(content: @Composable () -> Unit) {
     val motion = LocalMotion.current
     Box(Modifier.animateItem(motion.fade(MotionTokens.MEDIUM), motion.standard(), motion.fade())) { content() }
 }
