@@ -135,7 +135,7 @@ fun PlaceDialog(
         }
     }
 
-    // "I'm here": the location needs the permission while Cenotes is open; asked right there.
+    // "I'm here": the location needs the permission while the app is open; asked right there.
     fun here() {
         busy = true
         problem = null
