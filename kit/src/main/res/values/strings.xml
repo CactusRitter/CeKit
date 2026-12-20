@@ -100,6 +100,7 @@
     <string name="kit_place_forget">Forget this place</string>
     <string name="kit_place_not_found">Nothing found. Try with the street and the city.</string>
     <string name="kit_place_here_failed">Could not find where you are. Check that location is on.</string>
+    <string name="kit_place_off">This device can’t remind you at a place: turn on its location and “Location Accuracy” in its settings.</string>
     <string name="kit_place_no_permission">%1$s needs to know where you are for that.</string>
     <string name="kit_place_permission_body">To remind you even while %1$s is closed, Android has to let it know where you are all the time. In the page that opens, choose Location → Allow all the time. Your location stays on this device.</string>
     <string name="kit_place_permission_later">Not now</string>

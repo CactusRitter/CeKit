@@ -100,7 +100,7 @@ fun PlaceDialog(
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<FoundPlace>?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var problem by remember { mutableStateOf<Int?>(null) }
+    var problem by remember { mutableStateOf(if (Geofences.available(context)) null else R.string.kit_place_off) }
     var chosen by remember { mutableStateOf<FoundPlace?>(null) }
     var name by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf(if (askPermission) current else null) }

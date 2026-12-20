@@ -98,6 +98,7 @@
     <string name="kit_place_forget">Olvidar este lugar</string>
     <string name="kit_place_not_found">No se ha encontrado nada. Prueba con la calle y la ciudad.</string>
     <string name="kit_place_here_failed">No se ha podido saber dónde estás. Comprueba que la ubicación está activada.</string>
+    <string name="kit_place_off">Este dispositivo no puede avisarte en un lugar: activa en sus ajustes la ubicación y la «Precisión de la ubicación».</string>
     <string name="kit_place_no_permission">Para eso %1$s necesita saber dónde estás.</string>
     <string name="kit_place_permission_body">Para avisarte aunque %1$s esté cerrado, Android tiene que dejarle saber dónde estás todo el tiempo. En la página que se abre, elige Ubicación → Permitir todo el tiempo. Tu ubicación no sale de este dispositivo.</string>
     <string name="kit_place_permission_later">Ahora no</string>

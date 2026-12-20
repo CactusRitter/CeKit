@@ -98,6 +98,7 @@
     <string name="kit_place_forget">Diesen Ort vergessen</string>
     <string name="kit_place_not_found">Nichts gefunden. Versuch es mit Straße und Stadt.</string>
     <string name="kit_place_here_failed">Dein Standort konnte nicht ermittelt werden. Prüfe, ob der Standort aktiviert ist.</string>
+    <string name="kit_place_off">Dieses Gerät kann dich an keinem Ort erinnern: Schalte in seinen Einstellungen den Standort und die „Standortgenauigkeit“ ein.</string>
     <string name="kit_place_no_permission">Dafür muss %1$s wissen, wo du bist.</string>
     <string name="kit_place_permission_body">Damit %1$s dich auch erinnern kann, wenn es geschlossen ist, muss Android ihm jederzeit erlauben zu wissen, wo du bist. Wähle auf der Seite, die sich öffnet, Standort → Immer zulassen. Dein Standort bleibt auf diesem Gerät.</string>
     <string name="kit_place_permission_later">Nicht jetzt</string>
