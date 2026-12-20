@@ -74,7 +74,8 @@ fun CeHeader(
 @Composable
 fun CeHeaderTitle(text: String, subtitle: String? = null, subtitleColor: Color = Color.Unspecified, shrinkToFit: Boolean = false) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (shrinkToFit) BasicText(
+        // Another tab, folder or section: the old title gives way to the new one instead of jumping.
+        CeSwap(text, contentAlignment = Alignment.Center) { text -> if (shrinkToFit) BasicText(
             text,
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall.copy(
@@ -94,13 +95,13 @@ fun CeHeaderTitle(text: String, subtitle: String? = null, subtitleColor: Color =
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-        )
-        if (subtitle != null) Text(
+        ) }
+        CeSwap(subtitle, contentAlignment = Alignment.Center) { subtitle -> if (subtitle != null) Text(
             subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = if (subtitleColor == Color.Unspecified) onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant) else subtitleColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-        )
+        ) }
     }
 }

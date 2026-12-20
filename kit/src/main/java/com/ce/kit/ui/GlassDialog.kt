@@ -1,5 +1,8 @@
 package com.ce.kit.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.activity.compose.BackHandler
 import com.ce.kit.ui.glass.GlassKind
 import com.ce.kit.ui.glass.glass
@@ -58,17 +61,24 @@ fun GlassDialog(
     val colors = MaterialTheme.colorScheme
     val motion = LocalMotion.current
     val cancelLabel = stringResource(R.string.action_cancel)
-    BackHandler(enabled = visible, onBack = onDismiss)
-    AnimatedVisibility(visible, enter = fadeIn(motion.fade()), exit = fadeOut(motion.fade())) {
+    // Inside a [CeLeaving] it also closes when the caller drops it. It starts hidden, so a dialog born visible comes in too.
+    val open = visible && LocalOverlayOpen.current
+    val shown = remember { MutableTransitionState(false) }
+    shown.targetState = open
+    // On its way out it answers no more taps: one confirmation, one action.
+    val dismiss = { if (open) onDismiss() }
+    val currentDismiss by androidx.compose.runtime.rememberUpdatedState(dismiss)
+    BackHandler(enabled = open, onBack = onDismiss)
+    AnimatedVisibility(shown, enter = fadeIn(motion.fade()), exit = fadeOut(motion.fade())) {
         Box(
             Modifier
                 .fillMaxSize()
                 .background(colors.scrim.copy(alpha = SCRIM_ALPHA))
                 .then(if (content != null) Modifier.imePadding() else Modifier)
-                .pointerInput(Unit) { detectTapGestures { onDismiss() } }
+                .pointerInput(Unit) { detectTapGestures { currentDismiss() } }
                 .semantics {
                     contentDescription = cancelLabel
-                    onClick { onDismiss(); true }
+                    onClick { dismiss(); true }
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -101,10 +111,10 @@ fun GlassDialog(
                         Modifier.fillMaxWidth().padding(top = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                     ) {
-                        TextAction(cancelLabel, onClick = onDismiss)
+                        TextAction(cancelLabel, onClick = dismiss)
                         TextAction(
                             confirmLabel,
-                            onClick = { if (confirmEnabled) onConfirm() },
+                            onClick = { if (confirmEnabled && open) onConfirm() },
                             color = if (!confirmEnabled) colors.onSurfaceVariant.copy(alpha = 0.5f) else if (destructive) colors.error else colors.primary,
                         )
                     }

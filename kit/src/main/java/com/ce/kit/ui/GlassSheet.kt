@@ -200,6 +200,16 @@ fun GlassSheet(
             }
         }
 
+        // The caller dropped it (see [CeLeaving]): it slides out, and onDismissed has nothing left to do.
+        val dropped = !LocalOverlayOpen.current
+        LaunchedEffect(dropped) {
+            if (dropped && !dismissing) {
+                dismissing = true
+                focusManager.clearFocus()
+                animateOffset(hiddenOffset)
+            }
+        }
+
         val imeVisible = WindowInsets.isImeVisible
         LaunchedEffect(imeVisible) {
             if (imeVisible && halfOpen && !dismissing && sheetPx > 0f) animateOffset(expandedOffset)
@@ -216,7 +226,8 @@ fun GlassSheet(
                 .fillMaxSize()
                 .graphicsLayer { alpha = visibleFraction() }
                 .background(colors.scrim.copy(alpha = SHEET_SCRIM_ALPHA))
-                .pointerInput(Unit) { detectTapGestures { dismiss(force = false) } }
+                // Once dropped, what is behind can be touched again.
+                .then(if (dropped) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { dismiss(force = false) } })
                 .semantics {
                     contentDescription = closeLabel
                     onClick { dismiss(force = false); true }
