@@ -304,23 +304,33 @@ fun GlassIconButton(
     /** Anything else inside the button instead of [icon] (a number, a badge). */
     content: (@Composable () -> Unit)? = null,
 ) {
+    // A 48 dp touch target around a 40 dp circle: small to look at, easy to hit.
     Box(
         modifier
             .pressScale()
-            .size(56.dp)
-            .glass(CircleShape, GlassKind.Chrome, elevation = 10.dp, hazeState = hazeState)
+            .size(48.dp)
+            .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (content != null) content() else if (icon != null) Icon(icon, contentDescription, tint = tint)
+        Box(
+            Modifier.size(GlassButtonSize).glass(CircleShape, GlassKind.Chrome, elevation = 6.dp, hazeState = hazeState),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (content != null) content() else if (icon != null) Icon(icon, contentDescription, Modifier.size(20.dp), tint = tint)
+        }
     }
 }
+
+/** The round glass button of every Ce app, and the height of the pill that sits beside it. */
+val GlassButtonSize = 40.dp
+private val GlassPillHeight = 44.dp
 
 /** Floating glass pill holding a few actions or tabs. */
 @Composable
 fun GlassPill(
     modifier: Modifier = Modifier,
-    height: Dp = 56.dp,
+    height: Dp = GlassPillHeight,
     hazeState: HazeState? = LocalHazeState.current,
     /** Opacity floor under the glass (alpha of surface, 0 = none), for a pill over something that cannot be blurred (a web view): its text must not show through. */
     floor: Float = 0f,
@@ -343,7 +353,7 @@ fun PillIcon(
     contentDescription: String?,
     onClick: () -> Unit,
     selected: Boolean = false,
-    width: Dp = 52.dp,
+    width: Dp = 44.dp,
     /** Fixed icon colour; the background highlight is then not used. */
     tintOverride: Color? = null,
     /** false when something else (a sliding indicator) draws the highlight behind the icon. */
@@ -361,7 +371,7 @@ fun PillIcon(
     Box(
         modifier
             .pressScale(0.85f)
-            .size(width = width, height = 48.dp)
+            .size(width = width, height = 40.dp)
             .clip(shape)
             .background(container)
             .clickable(role = Role.Button, onClick = onClick),

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -100,6 +101,8 @@ fun IconBubble(size: Dp = 48.dp, background: Color = MaterialTheme.colorScheme.p
  * A big, tappable row: icon, title, a line of explanation and an arrow. Rows of one screen pop in one after another
  * ([index] sets the order). Used for the sections of Settings.
  */
+private val BigRowHeight = 76.dp
+
 @Composable
 fun BigRow(
     title: String,
@@ -117,6 +120,8 @@ fun BigRow(
             .popIn(true, index * 35, 0.9f)
             .pressScale(0.97f)
             .fillMaxWidth()
+            // Every row the same height, however long its texts are.
+            .heightIn(min = BigRowHeight)
             .glass(RoundedCornerShape(28.dp), GlassKind.Card)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 14.dp, end = 12.dp, top = verticalPadding, bottom = verticalPadding),
@@ -130,7 +135,7 @@ fun BigRow(
                 titleBadge?.invoke()
             }
             if (body != null) {
-                Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

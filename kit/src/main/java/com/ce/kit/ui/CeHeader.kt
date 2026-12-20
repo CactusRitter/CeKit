@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.ce.kit.ui.glass.onBackdrop
 
 /** Height of the top row of every Ce screen. */
-val CeHeaderHeight = 72.dp
+val CeHeaderHeight = 56.dp
 
 /**
  * The top row of a Ce screen, the same in every app: a button (or nothing) at each end and the [title] in the middle.

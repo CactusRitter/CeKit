@@ -39,8 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.ce.kit.R
 import com.ce.kit.ui.Dockable
 import com.ce.kit.ui.glass.GlassBackground
-import com.ce.kit.ui.glass.GlassPill
-import com.ce.kit.ui.glass.PillIcon
+import com.ce.kit.ui.CeHeader
+import com.ce.kit.ui.glass.GlassIconButton
 import com.ce.kit.ui.glass.glassSpring
 import com.ce.kit.ui.glass.onBackdrop
 import com.ce.kit.ui.glass.softBounceSpring
@@ -76,20 +76,24 @@ fun <R> SettingsShell(
             Column(
                 Modifier.fillMaxSize()
                     .then(if (modalOpen) Modifier.clearAndSetSemantics { } else Modifier)
-                    .windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                GlassPill(Modifier.padding(horizontal = 12.dp).fillMaxWidth()) {
-                    PillIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back), onBack)
-                    Text(
-                        title,
-                        Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = onBackdrop(MaterialTheme.colorScheme.onSurface),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                // No bar: the back button sits where every screen has its button, the title in the middle.
+                CeHeader(
+                    start = { GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back), onBack) },
+                    title = {
+                        Text(
+                            title,
+                            Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = onBackdrop(MaterialTheme.colorScheme.onSurface),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
                 AnimatedContent(
                     targetState = route,
                     modifier = Modifier.weight(1f),
