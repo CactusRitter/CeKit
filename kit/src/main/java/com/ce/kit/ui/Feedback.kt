@@ -1,5 +1,8 @@
 package com.ce.kit.ui
 
+import com.ce.kit.ui.glass.LocalListOnRight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,6 +68,7 @@ data class GlassSnack(
 /**
  * The floating glass snackbar of every Ce app, with an optional action (usually "Undo"). The app owns the message
  * (it knows its own ids, queue and undo): it gives the current one, or null, and hears [onAction] and [onTimeout].
+ * It is only as wide as its words, and one without an action lets taps through: it never keeps anyone waiting.
  */
 @Composable
 fun GlassSnackbarHost(
@@ -72,6 +76,8 @@ fun GlassSnackbarHost(
     onAction: (GlassSnack) -> Unit,
     onTimeout: (GlassSnack) -> Unit,
     modifier: Modifier = Modifier,
+    /** Width of the floating buttons beside it (see floatingCorner): the message stays clear of them. */
+    clearCorner: Dp = 0.dp,
 ) {
     val motion = LocalMotion.current
     val accessibility = LocalAccessibilityManager.current
@@ -91,9 +97,17 @@ fun GlassSnackbarHost(
     val last = remember { mutableStateOf(message) }
     if (message != null) last.value = message
     val shown = last.value
+    val buttonsAtStart = LocalListOnRight.current
     AnimatedVisibility(
         visible = message != null,
-        modifier = modifier,
+        // Centred in the whole width, and moved aside only as much as the buttons need.
+        modifier = modifier.fillMaxWidth().layout { measurable, constraints ->
+            val clear = clearCorner.roundToPx()
+            val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = (constraints.maxWidth - clear).coerceAtLeast(0)))
+            val middle = (constraints.maxWidth - placeable.width) / 2
+            val x = if (buttonsAtStart) maxOf(middle, clear) else minOf(middle, constraints.maxWidth - clear - placeable.width)
+            layout(constraints.maxWidth, placeable.height) { placeable.place(x, 0) }
+        },
         enter = if (motion.reduced) fadeIn(motion.fade()) else fadeIn(motion.fade()) + slideInVertically(motion.standard()) { it / 2 },
         exit = if (motion.reduced) fadeOut(motion.fade()) else fadeOut(motion.fade()) + slideOutVertically(motion.standard()) { it / 2 },
     ) {
@@ -101,20 +115,19 @@ fun GlassSnackbarHost(
         Box(
             Modifier
                 .widthIn(max = 560.dp)
-                .fillMaxWidth()
-                .blockTouchesBelow()
+                .then(if (msg.actionLabel != null) Modifier.blockTouchesBelow() else Modifier)
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .glass(RoundedCornerShape(CeRadius.tile), GlassKind.Menu, elevation = 10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = 4.dp),
+                Modifier.heightIn(min = 40.dp).padding(start = 16.dp, end = if (msg.actionLabel != null) 4.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     msg.text,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                    modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
                 )
                 msg.actionLabel?.let { label -> TextAction(label, onClick = { onAction(msg) }) }
             }
@@ -198,7 +211,7 @@ val LocalSnack = staticCompositionLocalOf { SnackController() }
 
 /** Provides a [SnackController] to [content] and draws its snackbar on top, at the bottom of the screen. */
 @Composable
-fun SnackHost(modifier: Modifier = Modifier, bottomPadding: androidx.compose.ui.unit.Dp = 96.dp, content: @Composable () -> Unit) {
+fun SnackHost(modifier: Modifier = Modifier, bottomPadding: Dp = 96.dp, clearCorner: Dp = 0.dp, content: @Composable () -> Unit) {
     val controller = remember { SnackController() }
     CompositionLocalProvider(LocalSnack provides controller) {
         Box(modifier) {
@@ -211,6 +224,7 @@ fun SnackHost(modifier: Modifier = Modifier, bottomPadding: androidx.compose.ui.
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(start = 16.dp, end = 16.dp, bottom = bottomPadding),
+                clearCorner = clearCorner,
             )
         }
     }
