@@ -84,4 +84,25 @@
     <string name="kit_pick_time">Wähle die Uhrzeit</string>
     <string name="kit_pick_next">Weiter</string>
     <string name="kit_pick_set">Übernehmen</string>
+    <!-- Recordatorios en un lugar (places/) -->
+    <string name="kit_place_title">An einem Ort erinnern</string>
+    <string name="kit_place_arrive">Beim Ankommen</string>
+    <string name="kit_place_leave">Beim Verlassen</string>
+    <string name="kit_place_here">Ich bin hier</string>
+    <string name="kit_place_here_name">Hier</string>
+    <string name="kit_place_search_hint">Adresse oder Ort</string>
+    <string name="kit_place_search">Suchen</string>
+    <string name="kit_place_name">Name des Orts</string>
+    <string name="kit_place_save">Speichern</string>
+    <string name="kit_place_remove">Ort entfernen</string>
+    <string name="kit_place_forget">Diesen Ort vergessen</string>
+    <string name="kit_place_not_found">Nichts gefunden. Versuch es mit Straße und Stadt.</string>
+    <string name="kit_place_here_failed">Dein Standort konnte nicht ermittelt werden. Prüfe, ob der Standort aktiviert ist.</string>
+    <string name="kit_place_no_permission">Dafür muss %1$s wissen, wo du bist.</string>
+    <string name="kit_place_permission_body">Damit %1$s dich auch erinnern kann, wenn es geschlossen ist, muss Android ihm jederzeit erlauben zu wissen, wo du bist. Wähle auf der Seite, die sich öffnet, Standort → Immer zulassen. Dein Standort bleibt auf diesem Gerät.</string>
+    <string name="kit_place_permission_later">Nicht jetzt</string>
+    <string name="kit_place_permission_open">Einstellungen öffnen</string>
+    <string name="kit_place_chip_arrive">Bei Ankunft: %1$s</string>
+    <string name="kit_place_chip_leave">Beim Verlassen: %1$s</string>
+    <string name="kit_place_back">Zurück</string>
 </resources>

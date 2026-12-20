@@ -38,6 +38,9 @@ dependencies {
     api(kitLibs.androidx.activity.compose)
     implementation(kitLibs.androidx.compose.ui.tooling.preview)
 
+    // Solo para compilar `places`: la app que lo use añade `kitLibs.play.services.location`; las demás no lo llevan.
+    compileOnly(kitLibs.play.services.location)
+
     testImplementation(kitLibs.junit)
 }
 

@@ -84,4 +84,25 @@
     <string name="kit_pick_time">Elige la hora</string>
     <string name="kit_pick_next">Siguiente</string>
     <string name="kit_pick_set">Aceptar</string>
+    <!-- Recordatorios en un lugar (places/) -->
+    <string name="kit_place_title">Recordarme en un lugar</string>
+    <string name="kit_place_arrive">Al llegar</string>
+    <string name="kit_place_leave">Al salir</string>
+    <string name="kit_place_here">Estoy aquí</string>
+    <string name="kit_place_here_name">Aquí</string>
+    <string name="kit_place_search_hint">Dirección o lugar</string>
+    <string name="kit_place_search">Buscar</string>
+    <string name="kit_place_name">Nombre del lugar</string>
+    <string name="kit_place_save">Guardar</string>
+    <string name="kit_place_remove">Quitar el lugar</string>
+    <string name="kit_place_forget">Olvidar este lugar</string>
+    <string name="kit_place_not_found">No se ha encontrado nada. Prueba con la calle y la ciudad.</string>
+    <string name="kit_place_here_failed">No se ha podido saber dónde estás. Comprueba que la ubicación está activada.</string>
+    <string name="kit_place_no_permission">Para eso %1$s necesita saber dónde estás.</string>
+    <string name="kit_place_permission_body">Para avisarte aunque %1$s esté cerrado, Android tiene que dejarle saber dónde estás todo el tiempo. En la página que se abre, elige Ubicación → Permitir todo el tiempo. Tu ubicación no sale de este dispositivo.</string>
+    <string name="kit_place_permission_later">Ahora no</string>
+    <string name="kit_place_permission_open">Abrir ajustes</string>
+    <string name="kit_place_chip_arrive">Al llegar a %1$s</string>
+    <string name="kit_place_chip_leave">Al salir de %1$s</string>
+    <string name="kit_place_back">Atrás</string>
 </resources>

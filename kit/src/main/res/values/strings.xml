@@ -86,4 +86,25 @@
     <string name="kit_pick_time">Choose the time</string>
     <string name="kit_pick_next">Next</string>
     <string name="kit_pick_set">Set</string>
+    <!-- Recordatorios en un lugar (places/) -->
+    <string name="kit_place_title">Remind me at a place</string>
+    <string name="kit_place_arrive">When I arrive</string>
+    <string name="kit_place_leave">When I leave</string>
+    <string name="kit_place_here">I\'m here</string>
+    <string name="kit_place_here_name">Here</string>
+    <string name="kit_place_search_hint">Address or place</string>
+    <string name="kit_place_search">Search</string>
+    <string name="kit_place_name">Name of the place</string>
+    <string name="kit_place_save">Save</string>
+    <string name="kit_place_remove">Remove the place</string>
+    <string name="kit_place_forget">Forget this place</string>
+    <string name="kit_place_not_found">Nothing found. Try with the street and the city.</string>
+    <string name="kit_place_here_failed">Could not find where you are. Check that location is on.</string>
+    <string name="kit_place_no_permission">%1$s needs to know where you are for that.</string>
+    <string name="kit_place_permission_body">To remind you even while %1$s is closed, Android has to let it know where you are all the time. In the page that opens, choose Location → Allow all the time. Your location stays on this device.</string>
+    <string name="kit_place_permission_later">Not now</string>
+    <string name="kit_place_permission_open">Open settings</string>
+    <string name="kit_place_chip_arrive">Arriving at %1$s</string>
+    <string name="kit_place_chip_leave">Leaving %1$s</string>
+    <string name="kit_place_back">Back</string>
 </resources>
