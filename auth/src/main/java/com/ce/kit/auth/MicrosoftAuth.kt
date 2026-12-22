@@ -87,7 +87,7 @@ class MicrosoftAuth(
             .setScope(scopes)
             .build()
         val response = exchange(request) ?: return@withContext null
-        Tokens(response.refreshToken ?: refresh, response.accessToken, response.accessTokenExpirationTime ?: 0L)
+        Tokens(response.refreshToken ?: refresh, response.accessToken, response.accessTokenExpirationTime ?: 0L, response.idToken)
     }
 
     /** The answer to a token request: null when the server says the saved sign-in is no longer valid; a connection problem throws ([TokenFailure]). */

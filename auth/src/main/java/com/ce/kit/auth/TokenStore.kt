@@ -10,8 +10,11 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** OAuth tokens of one account. */
-data class Tokens(val refreshToken: String?, val accessToken: String?, val expiresAtMillis: Long)
+/**
+ * OAuth tokens of one account. [idToken] is there only when they have just been issued (see [TokenProvider.idToken]); it is
+ * not saved.
+ */
+data class Tokens(val refreshToken: String?, val accessToken: String?, val expiresAtMillis: Long, val idToken: String? = null)
 
 /**
  * Keeps OAuth tokens encrypted with an AES-GCM key that lives in the Android Keystore

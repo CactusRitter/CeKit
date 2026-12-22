@@ -105,6 +105,8 @@ class BackupController(
     private var chosen: Set<String> = emptySet()
     /** Set by the page, which owns the file picker. */
     var launchCreate: ((fileName: String) -> Unit)? = null
+    /** Asked before a file is made with the chosen sections (Cenotes: the phone's lock, for the protected notes); it calls `goOn` or nothing. */
+    var beforeCreate: ((chosen: Set<String>, goOn: () -> Unit) -> Unit)? = null
 
     val modalOpen get() = creating || restoring
 
@@ -159,7 +161,8 @@ class BackupController(
         creating = false
         // A sub-option only counts while its parent is checked.
         chosen = selected.filter { id -> sections.first { it.id == id }.parent.let { it == null || it in selected } }.toSet()
-        launchCreate?.invoke(ops.fileName(chosen, today()))
+        val goOn = { launchCreate?.invoke(ops.fileName(chosen, today())); Unit }
+        beforeCreate?.invoke(chosen, goOn) ?: goOn()
     }
 
     fun export(uri: Uri) = run { ops.export(uri, chosen) }

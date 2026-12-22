@@ -16,4 +16,15 @@ class TokenProvider(private val store: TokenStore) {
         if (fresh !== current) store.save(key, fresh)
         return fresh.accessToken
     }
+
+    /**
+     * What proves to a server of ours whose account this is: an OpenID ID token the provider has just signed. It says the
+     * address and which app asked for it, and opens nothing (it is not an access token). Null if the user must sign in again.
+     */
+    suspend fun idToken(key: String, refresh: suspend (Tokens) -> Tokens?): String? {
+        val current = store.load(key) ?: return null
+        val fresh = refresh(current.copy(accessToken = null)) ?: return null
+        store.save(key, fresh)
+        return fresh.idToken
+    }
 }

@@ -53,6 +53,33 @@ object PrefsBackup {
         if (commit) edit.commit() else edit.apply()
     }
 
+    /**
+     * The same, but only if the app can read the result: [read] is its own way of reading its settings. A file with a value
+     * of another type (damaged, or made to do harm) would otherwise stop the app at every start; everything goes back as it
+     * was and this throws.
+     */
+    fun importChecked(prefs: SharedPreferences, values: JSONObject, exclude: (String) -> Boolean = { false }, read: () -> Unit) {
+        val before = prefs.all.mapValues { (_, value) -> if (value is Set<*>) value.toSet() else value }
+        import(prefs, values, exclude, commit = true)
+        try {
+            read()
+        } catch (e: RuntimeException) {
+            val edit = prefs.edit().clear()
+            before.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> edit.putBoolean(key, value)
+                    is Int -> edit.putInt(key, value)
+                    is Long -> edit.putLong(key, value)
+                    is Float -> edit.putFloat(key, value)
+                    is String -> edit.putString(key, value)
+                    is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            edit.commit()
+            throw IllegalArgumentException("the settings of the backup cannot be read", e)
+        }
+    }
+
     /** True when [text] is a settings file of [app] (a JSON with that app and a settings object), checked before touching anything. */
     fun looksLikeSettings(text: String, app: String): Boolean {
         val o = runCatching { JSONObject(text) }.getOrNull() ?: return false

@@ -30,9 +30,24 @@ object AppLog {
     fun i(tag: String, message: String) = append("I", tag, message)
 
     fun e(tag: String, message: String, error: Throwable? = null) {
-        append("E", tag, message + (error?.let { " → ${it.javaClass.simpleName}: ${it.message?.take(300)}" } ?: ""))
+        append("E", tag, message + (error?.let { " → " + describe(it) } ?: ""))
         if (error != null) Log.w(CeKit.config.appName, "$tag: $message", error)
     }
+
+    /**
+     * An error in one line. What failed to be read (a JSON error quotes a piece of it) is somebody's content, so of those
+     * only the type is kept.
+     */
+    internal fun describe(error: Throwable): String {
+        val type = error.javaClass.simpleName
+        val quotesContent = generateSequence(error.javaClass as Class<*>) { it.superclass }.any { "JSON" in it.simpleName || "Serialization" in it.simpleName }
+        return if (quotesContent) type else "$type: ${error.message?.take(300)?.let(::withoutAddresses)}"
+    }
+
+    private val address = Regex("""[\p{L}\p{N}._%+\-]+@([\p{L}\p{N}\-]+\.[\p{L}\p{N}.\-]+)""")
+
+    /** Mail servers put addresses in their errors, and the log may be passed on: only the server's name stays. */
+    internal fun withoutAddresses(text: String): String = address.replace(text) { "…@" + it.groupValues[1] }
 
     private fun append(level: String, tag: String, message: String) {
         // Also to logcat (the entries never carry note text), so a cable test can follow it live.

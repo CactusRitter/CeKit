@@ -2,6 +2,9 @@ package com.ce.kit.update
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.content.pm.PackageManager
+import android.content.pm.PackageInfo
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.ce.kit.CeKit
@@ -87,6 +90,21 @@ object Versions {
             if (x != y) return x > y
         }
         return false
+    }
+}
+
+/** Who an APK says it is: its package, its version and who signed it (SHA-256 of the certificates). */
+internal data class ApkIdentity(val packageName: String, val versionCode: Long, val signers: Set<String>) {
+    /**
+     * What is wrong with this APK as an update of [installed], or null. Android would refuse the same package with another
+     * signature, but it would gladly install a different app: this is what stops one put in the place of ours.
+     */
+    fun problemFor(installed: ApkIdentity): String? = when {
+        packageName != installed.packageName -> "it is another app"
+        versionCode <= installed.versionCode -> "it is not newer"
+        // Some versions of Android cannot tell the signature of a file: then the installer is the one that checks it.
+        signers.isNotEmpty() && signers != installed.signers -> "it is signed by someone else"
+        else -> null
     }
 }
 
@@ -286,11 +304,19 @@ class Updates(private val context: Context, private val client: OkHttpClient = O
 
     /**
      * Opens Android's installer with the downloaded APK of [update] (also again, after the installer was cancelled).
-     * false while it is not fully downloaded. Android shows what is being installed and asks first.
+     * false while it is not fully downloaded, or if it is not a newer version of this same app ([ApkIdentity]). Android
+     * shows what is being installed and asks first.
      */
     fun install(update: AppUpdate): Boolean {
         val apk = apkFile(update.version)
         if (!apk.exists()) return false
+        val problem = problemOf(apk)
+        if (problem != null) {
+            AppLog.i(TAG, "${update.version} thrown away: $problem")
+            apk.delete()
+            _download.value = DownloadState.Failed(update.version, incomplete = true)
+            return false
+        }
         val file = FileProvider.getUriForFile(context, CeKit.fileAuthority(context), apk)
         return try {
             context.startActivity(
@@ -302,6 +328,23 @@ class Updates(private val context: Context, private val client: OkHttpClient = O
             AppLog.e(TAG, "could not open the installer", e)
             false
         }
+    }
+
+    private fun problemOf(apk: File): String? {
+        @Suppress("DEPRECATION")
+        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val manager = context.packageManager
+        val found = manager.getPackageArchiveInfo(apk.path, flags) ?: return "it is not an app"
+        return identityOf(found).problemFor(identityOf(manager.getPackageInfo(context.packageName, flags)))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun identityOf(info: PackageInfo): ApkIdentity {
+        val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
+        val signers = signatures.orEmpty().filterNotNull().map { s ->
+            java.security.MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+        }
+        return ApkIdentity(info.packageName, if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong(), signers.toSet())
     }
 
     private fun stored(): AppUpdate? {

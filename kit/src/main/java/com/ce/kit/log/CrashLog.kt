@@ -27,7 +27,7 @@ object CrashLog {
         try {
             val header = "${CeKit.config.appName} ${CeKit.config.versionName} (${CeKit.config.versionCode}) · Android ${android.os.Build.VERSION.RELEASE} · " +
                 java.time.Instant.now().toString()
-            file(context).writeText(header + "\n" + Log.getStackTraceString(error))
+            file(context).writeText(header + "\n" + AppLog.withoutAddresses(Log.getStackTraceString(error)))
             AppLog.e("crash", "unexpected error", error)
         } catch (_: Exception) {
             // nothing else can be done here
