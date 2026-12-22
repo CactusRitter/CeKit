@@ -13,7 +13,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `log` | AppLog, CrashLog | sí | sí | sí |
 | kit `backup` | BackupFormat, PrefsBackup | ambos | ambos | solo BackupFormat |
 | kit `net/CeHttp` | cliente HTTP | sí | no | sí |
-| kit `places` | recordatorios en un lugar: `Geofences` (geovallas de Play Services: `watch`, `crossing`, `allowed`), `PlaceDialog` (al llegar/salir, buscar, «estoy aquí», permiso), `PlaceChip`. La app añade `kitLibs.play.services.location`, los permisos y su receptor | no | sí | sí |
+| kit `places` | recordatorios en un lugar: `Geofences` (geovallas de Play Services: `watch`, `crossing` —una salida solo cuenta si una lectura nueva la confirma; si no, vuelve a mirar a los 5 min—, `allowed`), `PlaceDialog` (al llegar/salir, buscar, «estoy aquí», permiso), `PlaceChip`. La app añade `kitLibs.play.services.location`, los permisos y su receptor | no | sí | sí |
 | kit `notify` | canales de notificación | sí | no | sí |
 | kit `settings/CommonSettings`, `CeKit` | ajustes comunes e inicio en Application | ambos | ambos | solo CeKit |
 | kit `ui/Dockable`, `ui/Centered` | columna de pantalla ancha (Ajustes a izq./centro/dcha.) | ambos | ambos | sí |

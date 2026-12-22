@@ -10,6 +10,7 @@ import android.util.Log
 import java.io.File
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -190,9 +191,11 @@ class Updates(private val context: Context, private val client: OkHttpClient = O
 
     /** Stops the download and throws away what came so far. */
     fun cancelDownload() {
-        job?.cancel()
+        val stopping = job
         job = null
         scope.launch {
+            // Once it has really stopped: until then it could still write that it goes on.
+            stopping?.cancelAndJoin()
             dir.listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() }
             _download.value = DownloadState.Idle
         }
@@ -206,6 +209,8 @@ class Updates(private val context: Context, private val client: OkHttpClient = O
             .apply { if (have > 0) header("Range", "bytes=$have-") }
             .build()
         downloadClient.newCall(request).execute().use { response ->
+            // Nothing left to send: what is here is already whole (or no use), so the next try starts from the beginning.
+            if (response.code == 416) throw IncompleteException("nothing after $have bytes")
             if (!response.isSuccessful) throw java.io.IOException("download ${response.code}")
             val resumed = response.code == 206
             if (resumed) AppLog.i(TAG, "going on from $have bytes") else have = 0 // the server sent it all again
