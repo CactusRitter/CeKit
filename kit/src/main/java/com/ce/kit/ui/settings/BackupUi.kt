@@ -1,5 +1,6 @@
 package com.ce.kit.ui.settings
 
+import com.ce.kit.R
 import android.content.res.Resources
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,8 +52,6 @@ class BackupSection(
 class BackupTexts(
     @StringRes val title: Int,
     @StringRes val summary: Int,
-    @StringRes val create: Int,
-    @StringRes val import: Int,
     @StringRes val working: Int,
     @StringRes val createTitle: Int,
     @StringRes val createConfirm: Int,
@@ -233,8 +232,8 @@ fun BackupPage(controller: BackupController, extra: @Composable (enabled: Boolea
         Text(stringResource(texts.title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(texts.summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceChip(stringResource(texts.create), selected = false, enabled = !working) { files.create() }
-            ChoiceChip(stringResource(texts.import), selected = false, enabled = !working) { files.restore() }
+            ChoiceChip(stringResource(R.string.kit_backup_create), selected = false, enabled = !working) { files.create() }
+            ChoiceChip(stringResource(R.string.kit_backup_restore), selected = false, enabled = !working) { files.restore() }
             extra(!working)
         }
         val status = if (working) stringResource(texts.working) else controller.message

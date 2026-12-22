@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +42,9 @@ import kotlin.math.roundToInt
 /** Height of an [ActionPill]. */
 val ActionPillHeight = 64.dp
 
+/** On a wide screen the pill stays as wide as on a phone, in the middle: its actions are always as near one another. */
+val ActionPillMaxWidth = 420.dp
+
 /** Opacity under the glass of a pill that floats over text: what scrolls below never shows through it. */
 const val PILL_FLOOR = 0.3f
 
@@ -53,7 +57,9 @@ fun ActionPill(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = LocalHazeState.current,
     content: @Composable RowScope.() -> Unit,
-) = GlassPill(modifier.fillMaxWidth(), height = ActionPillHeight, hazeState = hazeState, floor = PILL_FLOOR, content = content)
+) = Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    GlassPill(Modifier.widthIn(max = ActionPillMaxWidth).fillMaxWidth(), height = ActionPillHeight, hazeState = hazeState, floor = PILL_FLOOR, content = content)
+}
 
 /**
  * One action of an [ActionPill]. [danger] draws it in the error colour, [selected] in the accent (a switch that is on),

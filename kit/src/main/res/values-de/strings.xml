@@ -106,4 +106,7 @@
     <string name="kit_place_chip_arrive">Bei Ankunft: %1$s</string>
     <string name="kit_place_chip_leave">Beim Verlassen: %1$s</string>
     <string name="kit_place_back">Zurück</string>
+    <!-- Backup: the two buttons, the same words in every app. -->
+    <string name="kit_backup_create">Sicherung erstellen</string>
+    <string name="kit_backup_restore">Sicherung wiederherstellen</string>
 </resources>

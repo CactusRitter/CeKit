@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,6 +40,7 @@ import com.ce.kit.ui.glass.GlassButtonSize
 import com.ce.kit.ui.glass.GlassIconButton
 import com.ce.kit.ui.glass.GlassPill
 import com.ce.kit.ui.glass.PillIcon
+import com.ce.kit.ui.glass.onBackdrop
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 
@@ -106,6 +109,36 @@ fun CeSearchHeader(
             }
             if (query.isNotEmpty()) PillIcon(Icons.Filled.Close, clearDescription, { onQuery("") })
         }
+    }
+}
+
+/**
+ * Choosing several, the same in every app: the header turns into the button that ends it, where every screen has its button,
+ * how many there are, and a pill with what can be done with them. Only the number is shown (a word never fits); [spoken]
+ * says it whole to TalkBack.
+ */
+@Composable
+fun CeSelectionHeader(
+    count: Int,
+    spoken: String,
+    closeDescription: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    hazeState: HazeState? = null,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    Row(modifier.fillMaxWidth().height(CeHeaderHeight), verticalAlignment = Alignment.CenterVertically) {
+        GlassIconButton(Icons.Filled.Close, closeDescription, onClose, hazeState = hazeState)
+        Text(
+            count.toString(),
+            Modifier.weight(1f).padding(horizontal = 8.dp).semantics { contentDescription = spoken },
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = onBackdrop(MaterialTheme.colorScheme.onSurface),
+            maxLines = 1,
+            softWrap = false,
+        )
+        GlassPill(hazeState = hazeState, content = actions)
     }
 }
 

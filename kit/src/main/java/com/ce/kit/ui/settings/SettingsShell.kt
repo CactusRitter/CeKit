@@ -1,5 +1,11 @@
 package com.ce.kit.ui.settings
 
+import com.ce.kit.ui.glass.LocalPlainBackdrop
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -16,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -24,17 +29,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ce.kit.R
 import com.ce.kit.ui.Dockable
@@ -42,7 +42,6 @@ import com.ce.kit.ui.glass.GlassBackground
 import com.ce.kit.ui.CeHeader
 import com.ce.kit.ui.glass.GlassIconButton
 import com.ce.kit.ui.glass.glassSpring
-import com.ce.kit.ui.glass.onBackdrop
 import com.ce.kit.ui.glass.softBounceSpring
 
 /**
@@ -75,11 +74,11 @@ fun <R> SettingsShell(
 ) {
     BackHandler(onBack = onBack)
     val frame: @Composable BoxScope.() -> Unit = {
-        Dockable(dock, onDock) {
+        CompositionLocalProvider(LocalPlainBackdrop provides true) { Dockable(dock, onDock) {
             Column(
                 Modifier.fillMaxSize()
                     .then(if (modalOpen) Modifier.clearAndSetSemantics { } else Modifier)
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
             ) {
                 // No bar: the back button sits where every screen has its button, the title in the middle.
                 CeHeader(
@@ -102,14 +101,16 @@ fun <R> SettingsShell(
                     label = "settingsPage",
                 ) { target ->
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        // The page goes on under the system bar at the bottom, as the lists do, and ends above it.
+                        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
                             // The space under the header scrolls too: without it the shadow of a first card is cut straight.
-                            .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp),
+                            .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp)
+                            .navigationBarsPadding(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) { page(target) }
                 }
             }
-        }
+        } }
         overlay()
     }
     if (background) GlassBackground(content = frame) else Box(Modifier.fillMaxSize(), content = frame)

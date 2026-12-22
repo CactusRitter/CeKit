@@ -106,4 +106,7 @@
     <string name="kit_place_chip_arrive">Al llegar a %1$s</string>
     <string name="kit_place_chip_leave">Al salir de %1$s</string>
     <string name="kit_place_back">Atrás</string>
+    <!-- Backup: the two buttons, the same words in every app. -->
+    <string name="kit_backup_create">Crear copia</string>
+    <string name="kit_backup_restore">Restaurar copia</string>
 </resources>

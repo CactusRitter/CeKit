@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -81,7 +80,9 @@ fun DateTimeDialog(initial: Long?, onPick: (Long) -> Unit, onDismiss: () -> Unit
     val c = MaterialTheme.colorScheme
     val glass = Color.Transparent // the card is the glass: the pickers draw no surface of their own
 
+    if (!LocalOverlayOpen.current) return // whoever opened it is on its way out ([CeLeaving])
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        DialogDim()
         Column(
             Modifier
                 .popIn(initialScale = 0.75f)
@@ -94,7 +95,7 @@ fun DateTimeDialog(initial: Long?, onPick: (Long) -> Unit, onDismiss: () -> Unit
             Text(
                 stringResource(if (onTime) R.string.kit_pick_time else R.string.kit_pick_date),
                 Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
             )
             AnimatedContent(
                 targetState = onTime,

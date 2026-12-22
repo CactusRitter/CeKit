@@ -108,4 +108,7 @@
     <string name="kit_place_chip_arrive">Arriving at %1$s</string>
     <string name="kit_place_chip_leave">Leaving %1$s</string>
     <string name="kit_place_back">Back</string>
+    <!-- Backup: the two buttons, the same words in every app. -->
+    <string name="kit_backup_create">Create backup</string>
+    <string name="kit_backup_restore">Restore backup</string>
 </resources>

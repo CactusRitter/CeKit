@@ -40,9 +40,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -168,7 +166,9 @@ fun PlaceDialog(
         }
     }
 
+    if (!com.ce.kit.ui.LocalOverlayOpen.current) return // whoever opened it is on its way out (CeLeaving)
     Dialog(onDismissRequest = onDismiss) {
+        com.ce.kit.ui.DialogDim()
         Column(
             Modifier
                 .popIn(initialScale = 0.75f)
@@ -176,7 +176,7 @@ fun PlaceDialog(
                 .glass(RoundedCornerShape(LocalSkin.current.radius(28.dp)), GlassKind.Menu, elevation = 12.dp)
                 .padding(vertical = 16.dp),
         ) {
-            Text(stringResource(R.string.kit_place_title), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.kit_place_title), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
             when (step) {
                 PlaceStep.LIST -> {
                     FlowRow(

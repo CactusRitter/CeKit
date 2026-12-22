@@ -1,5 +1,11 @@
 package com.ce.kit.ui.glass
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -69,6 +75,13 @@ import dev.chrisbanes.haze.blur.hazeBlur
 val LocalHazeState = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
 
 /**
+ * Nothing but the app's own background is behind this page (Settings). It is so smooth that blurring it changes nothing, so
+ * the cards are as clear as those that do blur, without the work. Not for glass that floats over text: that needs the blur,
+ * or the fuller fill it has without it.
+ */
+val LocalPlainBackdrop = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/**
  * Haze source layers of a screen. Glass inside the content (cards) only blurs layers below its own, i.e. the background;
  * floating glass outside all sources blurs every layer.
  */
@@ -121,8 +134,8 @@ fun Modifier.glass(
     floor: Float = 0f,
 ): Modifier {
     val glass = LocalGlass.current
-    val blurred = hazeState != null
-    val fill = glass.fill(kind, blurred)
+    val plain = hazeState == null && kind != GlassKind.Menu && LocalPlainBackdrop.current
+    val fill = glass.fill(kind, blurred = hazeState != null || plain)
     val skin = LocalSkin.current
     if (skin.skin != Skin.GLASS) return skinSurface(skin, skin.shape(shape), fill, kind, elevation, glass.shadow, if (opaque) MaterialTheme.colorScheme.surface else if (floor > 0f) MaterialTheme.colorScheme.surface.copy(alpha = floor) else null)
     var m = this
@@ -269,25 +282,34 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWall(color: Col
     drawRect(color, Offset(0f, size.height - h), Size(size.width, h))
 }
 
-/** Soft gradient with blurred colour blobs that the glass surfaces float on. */
+/**
+ * Soft gradient with blurred colour blobs that the glass surfaces float on. [wholeWindow]: for a pane beside another (a
+ * tablet): it paints its part of the background of the window, so where one pane ends and the other begins is not seen.
+ */
 @Composable
-fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun GlassBackground(modifier: Modifier = Modifier, wholeWindow: Boolean = false, content: @Composable BoxScope.() -> Unit) {
     val glass = LocalGlass.current
+    val window = LocalWindowInfo.current.containerSize
+    var place by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier
             .fillMaxSize()
+            .then(if (wholeWindow) Modifier.onGloballyPositioned { place = it.positionInWindow() } else Modifier)
             // The blobs are wider than the screen: without this, a screen that slides tints the one beside it.
             .clipToBounds()
             .drawBehind {
-                drawRect(Brush.verticalGradient(glass.gradient))
-                glass.blobs.forEach { blob ->
-                    val center = Offset(size.width * blob.x, size.height * blob.y)
-                    val radius = size.maxDimension * blob.radius
-                    drawCircle(
-                        Brush.radialGradient(listOf(blob.color, Color.Transparent), center = center, radius = radius),
-                        radius = radius,
-                        center = center,
-                    )
+                val area = if (wholeWindow) Size(window.width.toFloat(), window.height.toFloat()) else size
+                translate(if (wholeWindow) -place.x else 0f, if (wholeWindow) -place.y else 0f) {
+                    drawRect(Brush.verticalGradient(glass.gradient, startY = 0f, endY = area.height), size = area)
+                    glass.blobs.forEach { blob ->
+                        val center = Offset(area.width * blob.x, area.height * blob.y)
+                        val radius = area.maxDimension * blob.radius
+                        drawCircle(
+                            Brush.radialGradient(listOf(blob.color, Color.Transparent), center = center, radius = radius),
+                            radius = radius,
+                            center = center,
+                        )
+                    }
                 }
             },
         content = content,

@@ -1,5 +1,7 @@
 package com.ce.kit.ui.settings
 
+import com.ce.kit.ui.CeSizes
+import androidx.compose.foundation.border
 import com.ce.kit.ui.CeRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,6 +40,7 @@ import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.glass.popIn
 import com.ce.kit.ui.glass.pressScale
 import com.ce.kit.ui.theme.LocalSkin
+import com.ce.kit.ui.theme.Skin
 
 // Building blocks of the Settings screens, the same as in Cemail (docs/DESIGN.md, "Ajustes y filas grandes").
 
@@ -79,11 +82,16 @@ fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean)
 /** One choice among several, as a glass pill (the selected one is pinned and bold). */
 @Composable
 fun ChoiceChip(label: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    // The edge says it is a button, also on a card as light as itself. The other looks draw their own.
+    val edge = if (LocalSkin.current.skin != Skin.GLASS) Modifier
+    else Modifier.border(CeSizes.hairline, if (selected) colors.primary.copy(alpha = 0.5f) else colors.outline.copy(alpha = 0.45f), CircleShape)
     Text(
         label,
         Modifier
             .pressScale(0.94f)
             .glass(CircleShape, if (selected) GlassKind.Pinned else GlassKind.Card)
+            .then(edge)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         style = MaterialTheme.typography.labelLarge,

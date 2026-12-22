@@ -1,5 +1,9 @@
 package com.ce.kit.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.MutableTransitionState
@@ -21,23 +25,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dialog
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import com.ce.kit.R
+import com.ce.kit.ui.theme.LocalSkin
 
 /**
  * Confirmation in the middle of the screen, frosted like the sheets: shown inside a screen that
@@ -49,29 +62,35 @@ fun GlassDialog(
     visible: Boolean,
     title: String,
     message: String,
-    confirmLabel: String,
+    /** Null for a dialog where tapping one of its rows is the answer, or that only shows something: just [dismissLabel]. */
+    confirmLabel: String?,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = false,
     /** Turns the confirm button off (for a form that is not filled in yet). */
     confirmEnabled: Boolean = true,
+    /** The button that closes it ("Cancel" when null). */
+    dismissLabel: String? = null,
     /** Extra content under the message, such as text fields; the dialog then rises above the keyboard. */
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = LocalMotion.current
-    val cancelLabel = stringResource(R.string.action_cancel)
+    val cancelLabel = dismissLabel ?: stringResource(R.string.action_cancel)
     // Inside a [CeLeaving] it also closes when the caller drops it. It starts hidden, so a dialog born visible comes in too.
     val open = visible && LocalOverlayOpen.current
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = open
     // The words stay as they were while it leaves: the caller has often let go of the name in them by then.
-    val words = remember { arrayOf(title, message, confirmLabel) }
-    if (open) { words[0] = title; words[1] = message; words[2] = confirmLabel }
+    val words = remember { arrayOf(title, message, confirmLabel.orEmpty()) }
+    if (open) { words[0] = title; words[1] = message; words[2] = confirmLabel.orEmpty() }
     // On its way out it answers no more taps: one confirmation, one action.
     val dismiss = { if (open) onDismiss() }
     val currentDismiss by androidx.compose.runtime.rememberUpdatedState(dismiss)
     BackHandler(enabled = open, onBack = onDismiss)
+    // Only things to tap: the keyboard of what was being written goes away and leaves its room.
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { if (confirmLabel == null) keyboard?.hide() }
     AnimatedVisibility(shown, enter = fadeIn(motion.fade()), exit = fadeOut(motion.fade())) {
         Box(
             Modifier
@@ -115,7 +134,7 @@ fun GlassDialog(
                         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                     ) {
                         TextAction(cancelLabel, onClick = dismiss)
-                        TextAction(
+                        if (words[2].isNotEmpty()) TextAction(
                             words[2],
                             onClick = { if (confirmEnabled && open) onConfirm() },
                             color = if (!confirmEnabled) colors.onSurfaceVariant.copy(alpha = 0.5f) else if (destructive) colors.error else colors.primary,
@@ -125,6 +144,36 @@ fun GlassDialog(
             }
         }
     }
+}
+
+/** One choice in a [GlassDialog]: icon, name and, if it needs it, a line that explains it. Tapping it is the answer. */
+@Composable
+fun GlassDialogRow(icon: ImageVector, label: String, onClick: () -> Unit, summary: String? = null, danger: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(LocalSkin.current.shape(RoundedCornerShape(CeRadius.panel)))
+            // On its way out the dialog answers no more taps: two quick ones must not do the thing twice (send, snooze).
+            .clickable(enabled = LocalOverlayOpen.current, role = Role.Button, onClick = onClick)
+            .heightIn(min = CeSizes.touchTarget)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(icon, null, tint = if (danger) colors.error else colors.primary)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = if (danger) colors.error else colors.onSurface)
+            if (summary != null) Text(summary, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** For a dialog that has a window of its own (a calendar, a search with the keyboard): it darkens the screen as [GlassDialog] does. */
+@Composable
+internal fun DialogDim() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.setDimAmount(SCRIM_ALPHA) }
 }
 
 private val MaxDialogWidth = 420.dp

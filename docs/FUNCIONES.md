@@ -5,7 +5,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | Parte | Qué ofrece | Cemail | Cenotes | Celander |
 |---|---|---|---|---|
 | kit `ui/glass` | superficies de cristal, GlassSwitch/Slider/Progress, TaskCheckbox, `GlassPill` (con `PillIcon`, o `PillTab` con nombre para barras inferiores), `ActionPill`/`PillAction` (barra inferior con las acciones de lo que está abierto) y `endingAbovePill`/`pageEnd`/`trimBottom` (cómo acaba una tarjeta encima de ella), sombras, movimiento | sí | sí | sí |
-| kit `ui` | GlassDialog/Sheet/Menu/Drawer/TextField, SoftButton, AccentButton, chips, WheelPicker, Haptics, iconos, CeSizes | sí | sí | sí |
+| kit `ui` | GlassDialog (también sin botón de confirmar, con filas `GlassDialogRow` para elegir)/Sheet/Menu/Drawer/TextField, SoftButton, AccentButton, chips, WheelPicker, Haptics, iconos, CeSizes | sí | sí | sí |
 | kit `ui/CeMotion.kt` | nada aparece ni se va de golpe: `CeOverlay` (pantalla entera sobre otra), `CePages` (páginas de un sitio), `CeSwap` (una cosa por otra), `CeReveal` (bloque que se abre en su sitio), `CeLeaving` (envuelve un GlassDialog/GlassSheet que sale de un `if` o `?.let`, para que se vea cerrarse), `CeItem` (fila de lista o cuadrícula; necesita `key`), `animatedFill` (fondo que a veces no está) | sí | sí | sí |
 | kit `ui/theme` | CeTheme, Skin, Appearance, acentos | sí | sí | sí |
 | kit `ui/settings` | AppearancePage, SettingsCard, SwitchRow, ChoiceChip, IconBubble, BigRow | sí | sí | sí |
@@ -19,7 +19,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `ui/Dockable`, `ui/Centered` | columna de pantalla ancha (Ajustes a izq./centro/dcha.) | ambos | ambos | sí |
 | kit `ui/settings/orderedSettingsRows` | orden común de la lista principal de Ajustes: Apariencia, filas propias, Actualizaciones, Copia de seguridad, Diagnóstico | Cemail, Cenotes, Cehome, Celander | | sí |
 | kit `ui/glass/SlidingPill` | píldora deslizante: segmentos medidos, resorte, ancla durante el arrastre, hápticos, separador y `trailing` fuera del arrastre | Cenotes (vista), Celander (navegación) | | sí |
-| kit `ui/CeBars` (`CeBackHeader`, `CeSearchHeader`, `fadingSides`) | cabecera de volver, cabecera de búsqueda y borde difuminado de filas deslizables | Cemail, Cenotes, Celander, Cehome | | sí |
+| kit `ui/CeBars` (`CeBackHeader`, `CeSearchHeader`, `CeSelectionHeader`, `fadingSides`) | cabecera de volver, de búsqueda, de selección (X, número y acciones) y borde difuminado de filas deslizables | Cemail, Cenotes, Celander, Cehome | | sí |
 | kit `ui/CeRadius`, `CeFabSize` | radios de esquina por función y tamaño del botón flotante | las cuatro | | sí |
 | kit `ui/settings/SettingsShell`, `rememberRawText` | armazón de Ajustes (cabecera con botón de volver y título centrado, sin barra; transición, scroll, dock, overlay; `background=false` con fondo compartido; `modalOpen`) | Cehome, Cenotes, Cemail | Celander (solo la pantalla principal) | sí |
 | kit `ui/settings/SideChoiceCard` | tarjeta «lado» Izquierda/Derecha, solo en pantalla ancha | Cemail (lista) | no | Cehome (panel de aparato, pendiente) |
