@@ -9,9 +9,9 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `ui/CeMotion.kt` | nada aparece ni se va de golpe: `CeOverlay` (pantalla entera sobre otra), `CePages` (páginas de un sitio), `CeSwap` (una cosa por otra), `CeReveal` (bloque que se abre en su sitio), `CeLeaving` (envuelve un GlassDialog/GlassSheet que sale de un `if` o `?.let`, para que se vea cerrarse), `CeItem` (fila de lista o cuadrícula; necesita `key`), `animatedFill` (fondo que a veces no está) | sí | sí | sí |
 | kit `ui/theme` | CeTheme, Skin, Appearance, acentos | sí | sí | sí |
 | kit `ui/settings` | AppearancePage, SettingsCard, SwitchRow, ChoiceChip, IconBubble, BigRow | sí | sí | sí |
-| kit `ui/update`, `update` | UpdateBanner, UpdatesPage, DiagnosticsPage, WhatsNew, notas de versión | sí | sí | sí |
+| kit `ui/update`, `update` | UpdateBanner, UpdatesPage, DiagnosticsPage, WhatsNew, notas de versión; `ApkIdentity`: solo se abre el instalador con esta misma app, más nueva y con su firma | sí | sí | sí |
 | kit `log` | AppLog, CrashLog, `Health` (informe de salud: una línea al día con tamaños, memoria, arranque y las cantidades que dé la app en `Health.counts`; permisos y cierres hechos por Android; sale solo al final del registro compartido, para la líder) | sí | sí | sí |
-| kit `backup` | BackupFormat, PrefsBackup | ambos | ambos | solo BackupFormat |
+| kit `backup` | BackupFormat, PrefsBackup (`importChecked`: si la app no puede leer lo restaurado, todo vuelve a como estaba); `BackupController.beforeCreate` para pedir algo antes de crear la copia | ambos | ambos | solo BackupFormat |
 | kit `net/CeHttp` | cliente HTTP | sí | no | sí |
 | kit `places` | recordatorios en un lugar: `Geofences` (geovallas de Play Services: `watch`, `crossing` —una salida solo cuenta si una lectura nueva la confirma; si no, vuelve a mirar a los 5 min—, `allowed`), `PlaceDialog` (al llegar/salir, buscar, «estoy aquí», permiso), `PlaceChip`. La app añade `kitLibs.play.services.location`, los permisos y su receptor | no | sí | sí |
 | kit `notify` | canales de notificación | sí | no | sí |
@@ -27,6 +27,6 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `ui/Feedback` | GlassSnack + GlassSnackbarHost (snackbar de vidrio con acción), EmptyState, ErrorState | Celander, Cemail (deshacer), Cenotes (deshacer) | idem | no (usa Toast en 0) |
 | kit `ui/settings/SettingsRows` | SettingsRow, SettingsSwitchRow, SettingsChoiceRow, SettingsDivider, settingsGroup (filas de Ajustes sobre tarjeta de cristal) | Celander | M, N por migrar si las necesitan |
 | kit `ui/SnackHost`, `LocalSnack`, `TwoPane`, `DrawerRow`, `DrawerSettingsButton` | snackbar común (sustituye Toast), dos paneles lista+detalle, filas del menú lateral | Cemail, Cenotes, Celander (Cehome: menú) | hechos |
-| `auth` | GoogleAuth, MicrosoftAuth, TokenStore, TokenProvider, TokenFailure, AccountPhotos; tema `Theme.CeKit.SignInReturn` de la vuelta del login de AppAuth (sin él la app se cierra al volver) | sí | no | sí |
+| `auth` | GoogleAuth, MicrosoftAuth, TokenStore, TokenProvider (`idToken`: prueba de quién es la cuenta, para el relay de avisos), TokenFailure, AccountPhotos; tema `Theme.CeKit.SignInReturn` de la vuelta del login de AppAuth (sin él la app se cierra al volver) | sí | no | sí |
 
 La tabla sale de buscar imports y nombres en el código; «no» significa que no se ha encontrado uso.
