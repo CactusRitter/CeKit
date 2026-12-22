@@ -104,6 +104,9 @@ fun RowScope.PillAction(
 /** The strip of the card covered by the pill and the 8dp above it. */
 val PillHiddenBottom = ActionPillHeight + 8.dp
 
+/** The least a card is shortened: it ends behind the middle of the pill, so its corners never peek out around the pill's. */
+val PillCardOverlap = ActionPillHeight / 2
+
 /** Length of the fade above that strip while there is more below. */
 val PillFadeBottom = 28.dp
 
@@ -113,8 +116,8 @@ val PillFadeBottom = 28.dp
  */
 data class PageEnd(val trim: Float, val fade: Float, val lift: Float)
 
-/** [inset]: the strip under the pill; [fade]: the full fade; [shortfall]: end room the content lacks. */
-fun pageEnd(scroll: Float, max: Float, inset: Float, fade: Float, shortfall: Float = 0f): PageEnd {
+/** [inset]: the strip under the pill; [fade]: the full fade; [shortfall]: end room the content lacks; [least]: the smallest trim ([PillCardOverlap]). */
+fun pageEnd(scroll: Float, max: Float, inset: Float, fade: Float, shortfall: Float = 0f, least: Float = 0f): PageEnd {
     val range = max.coerceAtLeast(0f)
     val left = (range - scroll).coerceAtLeast(0f)
     val missing = if (range > 0f) shortfall.coerceAtLeast(0f) else 0f
@@ -124,7 +127,7 @@ fun pageEnd(scroll: Float, max: Float, inset: Float, fade: Float, shortfall: Flo
         missing * (1f - left / stretch).coerceIn(0f, 1f)
     }
     val toGo = left + missing - lift
-    return PageEnd((inset - toGo).coerceIn(0f, inset), fade * (toGo / inset).coerceIn(0f, 1f), lift)
+    return PageEnd((inset - toGo).coerceIn(least, inset), fade * (toGo / inset).coerceIn(0f, 1f), lift)
 }
 
 /** Makes a card's background or frame [trim] pixels shorter than the room it has. */
