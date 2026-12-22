@@ -83,6 +83,9 @@ val ToggleBlockIcon: ImageVector by lazy {
 }
 
 /** The arrow in front of a collapsible block's title (turned down when open). */
+val CopyIcon: ImageVector by lazy {
+    pathIcon("Copy", "M16,1H4C2.9,1 2,1.9 2,3v14h2V3h12V1zM19,5H8C6.9,5 6,5.9 6,7v14c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2V7C21,5.9 20.1,5 19,5zM19,21H8V7h11V21z")
+}
 val ChevronRightIcon: ImageVector by lazy {
     pathIcon("ChevronRight", "M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z")
 }

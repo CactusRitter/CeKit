@@ -63,7 +63,7 @@ fun ActionPill(
 
 /**
  * One action of an [ActionPill]. [danger] draws it in the error colour, [selected] in the accent (a switch that is on),
- * [iconTint] colours only the icon. [menu] is a menu that opens from it.
+ * [iconTint] colours only the icon. Not [enabled], it stays in its place, dimmed. [menu] is a menu that opens from it.
  */
 @Composable
 fun RowScope.PillAction(
@@ -73,17 +73,18 @@ fun RowScope.PillAction(
     danger: Boolean = false,
     selected: Boolean = false,
     iconTint: Color? = null,
+    enabled: Boolean = true,
     menu: @Composable () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
-    val tint = if (danger) colors.error else if (selected) colors.primary else colors.onSurface
+    val tint = (if (danger) colors.error else if (selected) colors.primary else colors.onSurface).let { if (enabled) it else it.copy(alpha = 0.38f) }
     Box(Modifier.weight(1f)) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .pressScale(0.9f)
                 .clip(LocalSkin.current.shape(RoundedCornerShape(CeRadius.panel)))
-                .clickable(role = Role.Button, onClick = onClick)
+                .clickable(enabled, role = Role.Button, onClick = onClick)
                 .padding(vertical = 6.dp, horizontal = 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

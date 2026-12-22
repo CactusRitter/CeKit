@@ -1,5 +1,8 @@
 package com.ce.kit.ui.glass
 
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -329,17 +332,19 @@ fun GlassIconButton(
     /** Anything else inside the button instead of [icon] (a number, a badge). */
     content: (@Composable () -> Unit)? = null,
 ) {
-    // A 48 dp touch target around a 40 dp circle: small to look at, easy to hit.
+    // A 48 dp touch target around a 40 dp circle: small to look at, easy to hit. The target is not clipped, or it would cut
+    // the button's shadow into a circle (seen most with the hard shadow of Brutalist, where the button is square).
+    val press = remember { MutableInteractionSource() }
     Box(
         modifier
             .pressScale()
             .size(48.dp)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(press, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(GlassButtonSize).glass(CircleShape, GlassKind.Chrome, elevation = 6.dp, hazeState = hazeState),
+            Modifier.size(GlassButtonSize).glass(CircleShape, GlassKind.Chrome, elevation = 6.dp, hazeState = hazeState)
+                .clip(LocalSkin.current.shape(CircleShape)).indication(press, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {
             if (content != null) content() else if (icon != null) Icon(icon, contentDescription, Modifier.size(20.dp), tint = tint)
