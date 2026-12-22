@@ -60,21 +60,27 @@ fun <K : Any> TwoPane(
                     if (key != null) {
                         pane(key)
                     } else {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Icon(emptyIcon, null, Modifier.size(48.dp), tint = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant))
-                                Text(
-                                    emptyText,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    textAlign = TextAlign.Center,
-                                    color = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant),
-                                )
-                            }
-                        }
+                        PaneHint(emptyIcon, emptyText)
                     }
                 }
             }
             if (listOnRight) Box(Modifier.width(listWidth).fillMaxHeight()) { list() }
+        }
+    }
+}
+
+/** What an empty pane says in its middle: an icon and what to do to fill it. */
+@Composable
+fun PaneHint(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(icon, null, Modifier.size(48.dp), tint = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant))
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant),
+            )
         }
     }
 }
