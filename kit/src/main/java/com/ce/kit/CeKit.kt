@@ -37,6 +37,7 @@ object CeKit {
         appContext = context.applicationContext
         CrashLog.install(appContext)
         AppLog.init(appContext)
+        com.ce.kit.log.Health.start(appContext)
     }
 
     /** Authority of the kit's FileProvider (update APK and shared logs): `<applicationId>.kit`. */

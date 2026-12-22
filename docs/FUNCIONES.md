@@ -10,7 +10,7 @@ Inventario (2026-11-27). Mirarlo antes de programar algo que quizá ya exista; a
 | kit `ui/theme` | CeTheme, Skin, Appearance, acentos | sí | sí | sí |
 | kit `ui/settings` | AppearancePage, SettingsCard, SwitchRow, ChoiceChip, IconBubble, BigRow | sí | sí | sí |
 | kit `ui/update`, `update` | UpdateBanner, UpdatesPage, DiagnosticsPage, WhatsNew, notas de versión | sí | sí | sí |
-| kit `log` | AppLog, CrashLog | sí | sí | sí |
+| kit `log` | AppLog, CrashLog, `Health` (informe de salud: una línea al día con tamaños, memoria, arranque y las cantidades que dé la app en `Health.counts`; permisos y cierres hechos por Android; sale solo al final del registro compartido, para la líder) | sí | sí | sí |
 | kit `backup` | BackupFormat, PrefsBackup | ambos | ambos | solo BackupFormat |
 | kit `net/CeHttp` | cliente HTTP | sí | no | sí |
 | kit `places` | recordatorios en un lugar: `Geofences` (geovallas de Play Services: `watch`, `crossing` —una salida solo cuenta si una lectura nueva la confirma; si no, vuelve a mirar a los 5 min—, `allowed`), `PlaceDialog` (al llegar/salir, buscar, «estoy aquí», permiso), `PlaceChip`. La app añade `kitLibs.play.services.location`, los permisos y su receptor | no | sí | sí |

@@ -52,11 +52,12 @@ object AppLog {
         }
     }
 
-    /** The whole log, followed by the last crash if there is one. */
-    fun text(context: Context): String = synchronized(lock) {
-        val log = file()?.takeIf { it.exists() }?.readText().orEmpty()
-        val crash = CrashLog.read(context)
-        if (crash == null) log else "$log\n--- last crash ---\n$crash\n"
+    /** The whole log, followed by the last crash if there is one and by how the app is doing ([Health]). */
+    fun text(context: Context): String {
+        val log = synchronized(lock) { file()?.takeIf { it.exists() }?.readText().orEmpty() }
+        val crash = CrashLog.read(context)?.let { "\n--- last crash ---\n$it\n" }.orEmpty()
+        val health = try { "\n--- health ---\n${Health.report(context)}" } catch (_: Exception) { "" }
+        return log + crash + health
     }
 
     fun clear(context: Context) = synchronized(lock) {
