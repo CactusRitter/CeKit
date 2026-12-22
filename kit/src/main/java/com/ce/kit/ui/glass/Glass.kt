@@ -319,7 +319,7 @@ fun GlassBackground(modifier: Modifier = Modifier, wholeWindow: Boolean = false,
     )
 }
 
-/** Round floating glass button (56dp), like the other Ce apps' settings button. */
+/** The round glass button of every Ce app ([GlassButtonSize]); square with its shadow in the looks that have no circles. */
 @Composable
 fun GlassIconButton(
     icon: ImageVector?,
