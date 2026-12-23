@@ -731,10 +731,11 @@ fun SelectionBadge(modifier: Modifier = Modifier, size: Dp = 26.dp) {
  * BEFORE the top row, at the top, with [height] = the insets + the row + the gap the list leaves under it. It fades out
  * along its last 24 dp and never takes touches. Glass blurs what is under it ([hazeState], the one of the buttons) and
  * washes it with the background; the other looks have no blur, so they get a solid wash of their own background that
- * fades out. [visible] false (a list at rest) fades it away, so the screen looks as before until it scrolls.
+ * fades out. The blur weakens all the way down; with [fade] it stays whole and only weakens along that last stretch (a
+ * header with a line under its title, which would mix with what passes). [visible] false (a list at rest) fades it away, so the screen looks as before until it scrolls.
  */
 @Composable
-fun TopScrim(height: Dp, modifier: Modifier = Modifier, hazeState: HazeState? = LocalHazeState.current, visible: Boolean = true) {
+fun TopScrim(height: Dp, modifier: Modifier = Modifier, hazeState: HazeState? = LocalHazeState.current, visible: Boolean = true, fade: Dp? = null) {
     val glass = LocalGlass.current
     val skin = LocalSkin.current
     val alpha by androidx.compose.animation.core.animateFloatAsState(if (visible) 1f else 0f, glassSpring(), label = "topScrim")
@@ -744,6 +745,7 @@ fun TopScrim(height: Dp, modifier: Modifier = Modifier, hazeState: HazeState? = 
         .height(height)
         .graphicsLayer { this.alpha = alpha }
     if (skin.skin == Skin.GLASS && hazeState != null && GlassTokens.blurSupported) {
+        val from = if (fade == null) 0f else with(androidx.compose.ui.platform.LocalDensity.current) { (height - fade).toPx() }
         Box(
             shaped.hazeBlur(
                 input = HazeInput.Sources(hazeState),
@@ -752,7 +754,7 @@ fun TopScrim(height: Dp, modifier: Modifier = Modifier, hazeState: HazeState? = 
                     backgroundColor(glass.base)
                     colorEffects(listOf(HazeColorEffect.tint(glass.base.copy(alpha = 0.6f))))
                     noiseFactor(GlassTokens.NOISE)
-                    progressive(HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0f))
+                    progressive(HazeProgressive.verticalGradient(startY = from, startIntensity = 1f, endIntensity = 0f))
                 },
             ),
         )
