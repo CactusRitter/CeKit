@@ -271,7 +271,15 @@ fun SegmentedControl(
 
 /** "− value +" for small counts such as a repeat interval; [label] describes the current value. */
 @Composable
-fun Stepper(value: Int, onValueChange: (Int) -> Unit, range: IntRange, label: String, modifier: Modifier = Modifier) {
+fun Stepper(
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    range: IntRange,
+    label: String,
+    modifier: Modifier = Modifier,
+    /** At least this wide, so several steppers one under another keep their buttons in line. */
+    labelWidth: androidx.compose.ui.unit.Dp = 24.dp,
+) {
     Row(modifier.glassTile(CircleShape), verticalAlignment = Alignment.CenterVertically) {
         PlainIconButton(RemoveIcon, stringResource(R.string.action_decrease), { onValueChange(value - 1) }, enabled = value > range.first)
         Text(
@@ -280,7 +288,7 @@ fun Stepper(value: Int, onValueChange: (Int) -> Unit, range: IntRange, label: St
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 1,
-            modifier = Modifier.widthIn(min = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.widthIn(min = labelWidth).semantics { liveRegion = LiveRegionMode.Polite },
         )
         PlainIconButton(Icons.Rounded.Add, stringResource(R.string.action_increase), { onValueChange(value + 1) }, enabled = value < range.last)
     }

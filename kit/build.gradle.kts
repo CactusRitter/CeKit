@@ -36,6 +36,7 @@ dependencies {
     api(kitLibs.haze.blur)
     implementation(kitLibs.androidx.core.ktx)
     api(kitLibs.androidx.activity.compose)
+    api(kitLibs.glance.appwidget)
     implementation(kitLibs.androidx.compose.ui.tooling.preview)
 
     // Solo para compilar `places`: la app que lo use añade `kitLibs.play.services.location`; las demás no lo llevan.
