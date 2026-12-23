@@ -109,4 +109,21 @@
     <!-- Backup: the two buttons, the same words in every app. -->
     <string name="kit_backup_create">Crear copia</string>
     <string name="kit_backup_restore">Restaurar copia</string>
+    <string name="kit_auto_backup_title">Copia automática</string>
+    <string name="kit_auto_backup_off">Una copia al día si ha cambiado algo, en la carpeta que elijas. Mejor en Drive que en el móvil: si lo pierdes, la copia sigue ahí. Si Drive no sale en la lista, abre antes su app una vez.</string>
+    <string name="kit_auto_backup_on_cloud">Una copia al día si ha cambiado algo, con wifi. Se quedan las de los últimos %1$d días.</string>
+    <string name="kit_auto_backup_on_device">Una copia al día si ha cambiado algo. Se quedan las de los últimos %1$d días. Esta carpeta está en este dispositivo: si lo pierdes, pierdes también las copias.</string>
+    <string name="kit_auto_backup_folder">Carpeta: %1$s</string>
+    <string name="kit_auto_backup_this_device">Este dispositivo</string>
+    <string name="kit_auto_backup_last">Última copia: %1$s</string>
+    <string name="kit_auto_backup_none">Todavía no hay ninguna copia</string>
+    <string name="kit_auto_backup_running">Copiando…</string>
+    <string name="kit_auto_backup_unchanged">Nada nuevo desde entonces.</string>
+    <string name="kit_auto_backup_no_folder_here">Ya no se puede guardar en esa carpeta. Elige otra.</string>
+    <string name="kit_auto_backup_failed">La última copia ha fallado. Mañana se vuelve a intentar.</string>
+    <string name="kit_auto_backup_refused">Ese sitio no deja guardar copias solas. Elige otra carpeta.</string>
+    <string name="kit_auto_backup_now">Copiar ahora</string>
+    <string name="kit_auto_backup_change">Cambiar carpeta</string>
+    <string name="kit_auto_backup_notice">%1$s: copia automática</string>
+    <string name="kit_auto_backup_no_folder">Ya no se puede guardar en esa carpeta. Elígela otra vez en Ajustes → Copia de seguridad.</string>
 </resources>

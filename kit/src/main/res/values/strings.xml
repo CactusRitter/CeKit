@@ -111,4 +111,21 @@
     <!-- Backup: the two buttons, the same words in every app. -->
     <string name="kit_backup_create">Create backup</string>
     <string name="kit_backup_restore">Restore backup</string>
+    <string name="kit_auto_backup_title">Automatic backup</string>
+    <string name="kit_auto_backup_off">One copy a day when something has changed, in the folder you choose. Drive is better than the phone: if you lose it, the copy is still there. If Drive is not in the list, open its app once first.</string>
+    <string name="kit_auto_backup_on_cloud">One copy a day when something has changed, over Wi-Fi. The copies of the last %1$d days stay.</string>
+    <string name="kit_auto_backup_on_device">One copy a day when something has changed. The copies of the last %1$d days stay. This folder is on this device: if you lose it, you lose the copies too.</string>
+    <string name="kit_auto_backup_folder">Folder: %1$s</string>
+    <string name="kit_auto_backup_this_device">This device</string>
+    <string name="kit_auto_backup_last">Last copy: %1$s</string>
+    <string name="kit_auto_backup_none">No copy yet</string>
+    <string name="kit_auto_backup_running">Copying…</string>
+    <string name="kit_auto_backup_unchanged">Nothing new since then.</string>
+    <string name="kit_auto_backup_no_folder">The folder can no longer be used. Choose it again in Settings → Backup.</string>
+    <string name="kit_auto_backup_no_folder_here">Copies can no longer be saved in that folder. Choose another one.</string>
+    <string name="kit_auto_backup_failed">The last copy failed. It will be tried again tomorrow.</string>
+    <string name="kit_auto_backup_refused">That place does not let copies be saved on their own. Choose another folder.</string>
+    <string name="kit_auto_backup_now">Copy now</string>
+    <string name="kit_auto_backup_change">Change folder</string>
+    <string name="kit_auto_backup_notice">%1$s: automatic backup</string>
 </resources>

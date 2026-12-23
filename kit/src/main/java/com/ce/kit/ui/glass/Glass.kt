@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.geometry.translate
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.addOutline
 import com.ce.kit.ui.theme.Edge
 import com.ce.kit.ui.theme.GlassColors
@@ -170,12 +172,15 @@ fun Modifier.glass(
 private fun Modifier.skinSurface(skin: SkinLook, shape: Shape, fill: Color, kind: GlassKind, elevation: Dp, shadow: Color, under: Color? = null): Modifier {
     var m = this
     val floating = kind != GlassKind.Card
+    val inset = skin.fillInset()
     if (skin.hardShadow > 0.dp) {
-        m = m.hardShadow(shape, skin.hardShadowColor, depthOf(skin, kind, elevation))
+        m = m.hardShadow(shape, skin.hardShadowColor, depthOf(skin, kind, elevation), inset = inset)
     } else if (skin.softShadow && elevation > 0.dp) {
         m = m.softShadow(shape, shadow, Elevation.layersFor(elevation))
     }
-    m = m.clip(shape).then(if (under != null) Modifier.background(under) else Modifier).background(fill)
+    // The line of the edge goes over everything else, and what it frames stays inside it.
+    if (skin.edge == Edge.LINE) m = m.border(skin.edgeWidth, if (floating) skin.strongEdgeColor else skin.edgeColor, shape)
+    m = m.clip(shape.inside(inset)).then(if (under != null) Modifier.background(under) else Modifier).background(fill)
     return when (skin.edge) {
         Edge.GLASS -> m
         // No edge, but small controls (chips, buttons) sitting on a card of the same colour get a fine outline.
@@ -185,7 +190,7 @@ private fun Modifier.skinSurface(skin: SkinLook, shape: Shape, fill: Color, kind
                 drawOutline(shape.createOutline(size, layoutDirection, this), skin.edgeColor, style = androidx.compose.ui.graphics.drawscope.Stroke(skin.edgeWidth.toPx()))
             }
         }
-        Edge.LINE -> m.border(skin.edgeWidth, if (floating) skin.strongEdgeColor else skin.edgeColor, shape)
+        Edge.LINE -> m
         Edge.BEVEL -> m.drawBehind {
             // Selected things are pressed in (sunken); a raised button with a shadow (write) stays raised.
             bevel(skin.bevel, raised = kind != GlassKind.Pinned || elevation > 0.dp)
@@ -197,6 +202,31 @@ private fun Modifier.skinSurface(skin: SkinLook, shape: Shape, fill: Color, kind
                     Size(size.width - 2 * inset, 9.dp.toPx()),
                 )
             }
+        }
+    }
+}
+
+/**
+ * How far inside its outline a surface is painted when a solid line runs along it: up to the middle of the line. Painted
+ * up to the very outline, the smoothed pixels of the fill (and the gap the shadow leaves for it) show outside the line
+ * as a thin light curve in the corners, seen most in Brutalist, white between two blacks (César, 2026-12-23).
+ */
+private fun SkinLook.fillInset(): Dp = if (edge == Edge.LINE && edgeColor.alpha == 1f && strongEdgeColor.alpha == 1f) edgeWidth / 2 else 0.dp
+
+private fun Shape.inside(inset: Dp, top: Boolean = true, bottom: Boolean = true): Shape = if (inset == 0.dp) this else InsideShape(this, inset, top, bottom)
+
+/** [shape] made smaller by [inset] on every side, but not along the ones left open by [top] and [bottom]. */
+private data class InsideShape(val shape: Shape, val inset: Dp, val top: Boolean, val bottom: Boolean) : Shape {
+    override fun createOutline(size: Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): Outline {
+        val side = with(density) { inset.toPx() }
+        val above = if (top) side else 0f
+        val below = if (bottom) side else 0f
+        val move = Offset(side, above)
+        val inner = Size((size.width - 2 * side).coerceAtLeast(0f), (size.height - above - below).coerceAtLeast(0f))
+        return when (val outline = shape.createOutline(inner, layoutDirection, density)) {
+            is Outline.Rectangle -> Outline.Rectangle(outline.rect.translate(move))
+            is Outline.Rounded -> Outline.Rounded(outline.roundRect.translate(move))
+            is Outline.Generic -> Outline.Generic(androidx.compose.ui.graphics.Path().apply { addPath(outline.path, move) })
         }
     }
 }
@@ -241,13 +271,14 @@ private fun depthOf(skin: SkinLook, kind: GlassKind, elevation: Dp): Dp = when {
 /**
  * A solid shadow without blur: the shape again, moved [offset] down and towards the end, drawn only where it sticks out
  * (so it never shows through a see-through surface). A row inside a group passes [top] or [bottom] false where the
- * group goes on: the shadow then runs straight into the next row's instead of drawing its own end.
+ * group goes on: the shadow then runs straight into the next row's instead of drawing its own end. [inset]: how far it
+ * goes on under the line of the edge ([fillInset]).
  */
-private fun Modifier.hardShadow(shape: Shape, color: Color, offset: Dp, top: Boolean = true, bottom: Boolean = true): Modifier = drawBehind {
+private fun Modifier.hardShadow(shape: Shape, color: Color, offset: Dp, top: Boolean = true, bottom: Boolean = true, inset: Dp = 0.dp): Modifier = drawBehind {
     val o = offset.toPx()
     val outline = shape.createOutline(size, layoutDirection, this)
     val dx = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -o else o
-    val own = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+    val own = androidx.compose.ui.graphics.Path().apply { addOutline(shape.inside(inset, top, bottom).createOutline(size, layoutDirection, this@drawBehind)) }
     clipPath(own, androidx.compose.ui.graphics.ClipOp.Difference) {
         clipRect(-2 * o, -2 * o, size.width + 2 * o, if (bottom) size.height + 2 * o else size.height) {
             translate(dx, o) { drawOutline(outline, color) }
@@ -537,10 +568,10 @@ private fun Modifier.skinSegment(skin: SkinLook, pos: GroupPos, radius: Dp, fill
     }
     val shape = pos.shape(r)
     var m = this
-    if (skin.hardShadow > 0.dp) m = m.hardShadow(shape, skin.hardShadowColor, skin.hardShadow, pos.hasTop, pos.hasBottom)
-    return m.clip(shape).background(fill).drawWithContent {
+    val inset = skin.fillInset()
+    if (skin.hardShadow > 0.dp) m = m.hardShadow(shape, skin.hardShadowColor, skin.hardShadow, pos.hasTop, pos.hasBottom, inset)
+    return m.drawWithContent {
         drawContent()
-        wallColor?.let { drawWall(it) }
         when (skin.edge) {
             Edge.BEVEL -> bevel(skin.bevel, raised = false, top = pos.hasTop, bottom = pos.hasBottom)
             Edge.LINE -> {
@@ -550,23 +581,26 @@ private fun Modifier.skinSegment(skin: SkinLook, pos: GroupPos, radius: Dp, fill
                 // As in the glass: the frame goes on past the seams, so no line shows where two rows meet.
                 val top = if (pos.hasTop) half else -2 * rr - stroke
                 val bottom = if (pos.hasBottom) size.height - half else size.height + 2 * rr + stroke
-                drawRoundRect(
-                    skin.edgeColor, Offset(half, top), Size(size.width - stroke, bottom - top),
-                    androidx.compose.ui.geometry.CornerRadius(kotlin.math.max(rr - half, 0f)),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke),
-                )
+                clipRect {
+                    drawRoundRect(
+                        skin.edgeColor, Offset(half, top), Size(size.width - stroke, bottom - top),
+                        androidx.compose.ui.geometry.CornerRadius(kotlin.math.max(rr - half, 0f)),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke),
+                    )
+                }
             }
             Edge.GLASS, Edge.NONE -> Unit
         }
         val divider = skin.divider
         if (!pos.hasBottom && divider != null && wallColor == null) {
             val w = skin.dividerWidth.toPx()
-            val inset = skin.dividerInset.toPx()
+            val gap = skin.dividerInset.toPx()
             val y = size.height - w / 2f
 
-            drawLine(divider, Offset(inset, y), Offset(size.width - inset, y), w)
+            drawLine(divider, Offset(gap, y), Offset(size.width - gap, y), w)
         }
-    }
+    }.clip(shape.inside(inset, pos.hasTop, pos.hasBottom)).background(fill)
+        .then(if (wallColor != null) Modifier.drawWithContent { drawContent(); drawWall(wallColor) } else Modifier)
 }
 
 /** Colour for text and icons drawn straight on the background: [default], unless the look needs another (Retro's teal desktop). */
@@ -665,8 +699,8 @@ fun SelectionBadge(modifier: Modifier = Modifier, size: Dp = 26.dp) {
             translate(d, d) { drawOutline(shape.createOutline(this.size, layoutDirection, this), skin.hardShadowColor) }
         }
     }
-    m = m.clip(shape).background(skin.badgeFill ?: colors.primary)
     if (skin.badgeEdgeWidth > 0.dp) m = m.border(skin.badgeEdgeWidth, skin.badgeEdge, shape)
+    m = m.clip(shape.inside(if (skin.badgeEdge.alpha == 1f) skin.badgeEdgeWidth / 2 else 0.dp)).background(skin.badgeFill ?: colors.primary)
     if (skin.badgeBevel && skin.bevel.size >= 4) {
         // Sunken like a Windows 98 check box: dark on top and left, light on the bottom and right.
         val (hi, light, shade, dark) = skin.bevel

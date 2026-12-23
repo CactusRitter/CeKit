@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets' colours (CeWidget.kt) for the pictures of the widget picker, which cannot read the app's own. -->
+<resources>
+    <color name="ce_widget_card">#DB121318</color>
+    <color name="ce_widget_rim">#66FFFFFF</color>
+    <color name="ce_widget_ink">#FFF2F1F7</color>
+    <color name="ce_widget_soft">#FFB5B3C2</color>
+    <color name="ce_widget_line">#33F2F1F7</color>
+    <color name="ce_widget_tile">#1AF2F1F7</color>
+    <color name="ce_widget_accent">#FFA3A9F0</color>
+    <color name="ce_widget_on_accent">#FF11132B</color>
+</resources>
