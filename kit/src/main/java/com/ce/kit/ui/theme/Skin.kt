@@ -125,8 +125,11 @@ data class SkinLook(
     /** A corner radius of the glass design, in this look. */
     fun radius(r: Dp): Dp = if (keepsShapes) r else minOf(r * cornerScale, maxCorner)
 
-    /** A shape of the glass design, in this look (rounded corners scaled or squared). */
-    fun shape(shape: Shape): Shape = if (keepsShapes) shape else SkinnedShape(shape, cornerScale, maxCorner)
+    /**
+     * A shape of the glass design, in this look (rounded corners scaled or squared). One that is already in this look stays
+     * as it is: `glass` asks again for the shape it is given, and the corners would shrink twice.
+     */
+    fun shape(shape: Shape): Shape = if (keepsShapes || shape is SkinnedShape) shape else SkinnedShape(shape, cornerScale, maxCorner)
 }
 
 /** [base] with its rounded corners multiplied by [scale] and capped at [max]. */
