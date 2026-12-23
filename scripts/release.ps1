@@ -20,6 +20,7 @@
     6. Copia el APK a G:\Mi unidad\Ce Apps\<App>\<App>-<versión>.apk (no sustituye nada existente).
     7. Commit «Version x.y.z (versionCode n)», push y `gh release create vx.y.z` con el APK y las notas (## en/es/de),
        con la etiqueta en ese mismo commit (Celander no publica desde main). Si algo falla antes del commit, se deshace lo cambiado.
+    8. En Drive deja solo las cinco últimas versiones (keep-last.ps1; las demás siguen en GitHub). Si esto falla, avisa y nada más.
 #>
 param(
     [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
@@ -110,4 +111,6 @@ Set-Utf8 $tmpNotes $notes
 $origin = (git remote get-url origin) -replace '^.*github\.com[:/]', '' -replace '\.git$', ''
 gh release create "v$Version" $apkOut --title "$App $Version" --notes-file $tmpNotes -R $origin --target $commit
 if ($LASTEXITCODE -ne 0) { Fail "gh release create fallo (repo $origin); el APK ya esta en Drive y el commit en GitHub." }
+Step 'Drive: solo las cinco últimas'
+try { & (Join-Path $PSScriptRoot 'keep-last.ps1') -App $App -Folder $drive -Repo $origin } catch { Write-Host "  no se pudo limpiar: $_ (la versión sí está publicada)" -ForegroundColor Yellow }
 Write-Host "Publicada $App $Version." -ForegroundColor Green
