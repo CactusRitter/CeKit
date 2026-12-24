@@ -83,7 +83,8 @@ fun <R> SettingsShell(
     page: @Composable ColumnScope.(R) -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    val haze = LocalHazeState.current ?: rememberHazeState()
+    val shared = LocalHazeState.current
+    val haze = shared ?: rememberHazeState()
     val frame: @Composable BoxScope.() -> Unit = {
         CompositionLocalProvider(LocalPlainBackdrop provides true) { Dockable(dock, onDock) {
             // Whether the page has something under the header, which then blurs it.
@@ -134,7 +135,9 @@ fun <R> SettingsShell(
     }
     Box(Modifier.fillMaxSize()) {
         // Beside the page and not around it: what is blurred cannot hold the glass that blurs it.
-        if (background) GlassBackground(Modifier.hazeSource(haze, zIndex = GlassLayers.BACKGROUND)) {}
+        // On a shared background nobody gives to blur, the same one is painted again here (its part of the window, so there is
+        // no seam): without it the header blurs onto a plain colour, and its edge shows.
+        if (background || shared == null) GlassBackground(Modifier.hazeSource(haze, zIndex = GlassLayers.BACKGROUND), wholeWindow = !background) {}
         frame()
     }
 }
