@@ -61,6 +61,7 @@ Cómo se lee la tabla: «sí» = la app usa la pieza directamente; «vía X» = 
 | `scripts/test.ps1` | Pasa los tests de unidad de una app (solo JVM; nunca instala nada en dispositivos) con la salida recortada | sí | sí | sí | sí |
 
 ## Parece un fallo y no lo es
+- Copia automática en una carpeta compartida por varios dispositivos: cada archivo lleva el modelo y cada dispositivo borra solo los suyos (los de antes, sin modelo, los trata como propios). Con `months` en `AutoBackupSource` se queda además una de cada mes (Cefit: 12).
 - Copia automática: si Drive no sale en el selector de carpetas, es que su app nunca se ha abierto en ese dispositivo; se abre una vez y aparece. Los archivos que otro dispositivo acaba de poner en la carpeta de Drive tardan en verse: las copias viejas se borran en la siguiente.
 - Los diseños con línea (Brutalista, AMOLED) pintan el relleno 1 dp por dentro del borde (`fillInset`, `InsideShape`): si se pinta hasta fuera, sale un hilo claro en las esquinas.
 - Las flechas «‹ ›» de los Ajustes en tableta no se pulsan: solo indican a dónde se puede arrastrar. Arrastra el espacio vacío junto a la columna.
