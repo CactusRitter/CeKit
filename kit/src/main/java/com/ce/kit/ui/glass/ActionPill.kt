@@ -89,14 +89,16 @@ fun RowScope.PillAction(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(icon, null, Modifier.size(24.dp), tint = iconTint ?: tint)
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            LimitedText(BarTextLimit) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 10.sp,
+                    color = tint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         menu()
     }

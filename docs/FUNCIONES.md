@@ -2,7 +2,7 @@
 
 Inventario (revisado 2026-12-22 contra el código de CeKit y de las cuatro apps). Mirarlo antes de programar algo que quizá ya exista; actualizarlo en el mismo commit que cambie el kit. Cada app lo usa como submódulo `CeKit` (Celander en `android/CeKit`). El repo es público: nada privado aquí.
 
-Módulos: `kit` (diseño, Ajustes, actualizaciones, copias, registro, lugares, avisos, red), `auth` (inicio de sesión con Google y Microsoft) y `scripts/` (`release.ps1`, `test.ps1`). Versión del kit: `CeKit.VERSION` = 0.2.0.
+Módulos: `kit` (diseño, Ajustes, actualizaciones, copias, registro, lugares, avisos, red), `auth` (inicio de sesión con Google y Microsoft), `share` (pasar datos entre dispositivos) y `scripts/` (`release.ps1`, `test.ps1`). Versión del kit: `CeKit.VERSION` = 0.2.0.
 
 Cómo se lee la tabla: «sí» = la app usa la pieza directamente; «vía X» = la usa a través de otra pieza del kit; «no» = no se ha encontrado uso en su código (mirando `import com.ce.kit…` y nombres completos). La tabla sale de buscar en el código; si algo cambia, repetir la búsqueda.
 
@@ -59,7 +59,10 @@ Cómo se lee la tabla: «sí» = la app usa la pieza directamente; «vía X» = 
 | `scripts/release.ps1` | Publica una versión de una app (solo con orden de César o de la líder): sube versionCode/versionName, pasa «Sin publicar» del CHANGELOG a la versión, antepone las notas (`## en/es/de`) a `res/raw*/changelog.txt`, `assembleRelease` firmado (falla sin `keystore.properties`), comprueba la firma, copia el APK a Drive y crea la release de GitHub. `-DryRun` solo comprueba | sí | sí | sí | sí |
 | `scripts/keep-last.ps1` | Deja en Drive solo las cinco últimas versiones de cada app (César, 2026-12-23). Lo llama `release.ps1` al terminar; solo toca `<App>-x.y.z.apk` de esa carpeta y nunca borra una versión que no esté en GitHub. Lo borrado va a la papelera de Drive. Suelto: `-App Cemail [-Keep 5] [-DryRun]` | | | | |
 | `scripts/test.ps1` | Pasa los tests de unidad de una app (solo JVM; nunca instala nada en dispositivos) con la salida recortada | sí | sí | sí | sí |
-| Pasar datos cifrados entre dispositivos (`net/Box.kt`: `BoxKey`, `Box`) | Caja en el servidor `Ce/sync-worker`; la clave viaja en un código. Un solo dispositivo escribe. Lo usa Cefit |
+| Pasar datos cifrados entre dispositivos (`net/Box.kt`: `BoxKey`, `Box`) | Caja en el servidor `Ce/sync-worker`; la clave viaja en un código. Con un solo dispositivo que escribe (Cefit), solo él tiene la llave de escribir; donde escriben todos (Cenotes) sale del código (`BoxKey.write`). `put` devuelve la marca de lo guardado |
+| Módulo `:kitshare` (paquete `com.ce.kit.share`) | `JoinCard` (escanear o pegar el código), `CodeCard` (enseñarlo en QR), `PhoneSecrets`/`Secrets` (la clave, cifrada en el dispositivo), `deviceName` y los textos comunes `kit_share_*`. Aparte del `kit` porque trae el escáner de Google y ZXing. Lo usan Cefit y Cenotes |
+| `net/KeyVault.kt` | El cifrado con el Keystore de Android que antes vivía dentro de `TokenStore` (mismo formato: lo guardado sigue valiendo) |
+| `ui/glass/TextLimit.kt`: `LimitedText` | Texto dentro de algo de altura fija: crece con la letra del sistema solo hasta donde cabe. En la cabecera con subtítulo y en los nombres de las barras |
 
 ## Parece un fallo y no lo es
 - Copia automática en una carpeta compartida por varios dispositivos: cada archivo lleva el modelo y cada dispositivo borra solo los suyos (los de antes, sin modelo, los trata como propios). Con `months` en `AutoBackupSource` se queda además una de cada mes (Cefit: 12).

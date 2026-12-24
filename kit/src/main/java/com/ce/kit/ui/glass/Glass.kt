@@ -471,7 +471,7 @@ fun PillTab(
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
         Icon(icon, null, tint = tint)
-        androidx.compose.material3.Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        LimitedText(BarTextLimit) { androidx.compose.material3.Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
     }
 }
 

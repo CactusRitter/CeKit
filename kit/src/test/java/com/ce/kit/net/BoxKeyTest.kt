@@ -22,6 +22,13 @@ class BoxKeyTest {
         assertArrayEquals(ByteArray(0), other.open("body", key.seal("body", ByteArray(0))))
     }
 
+    /** Where every device writes, all of them come to the same key for it, and it is not the one for reading. */
+    @Test fun allOfThemCanWrite() {
+        assertEquals(key.write, BoxKey.of(key.code("app"), "app")!!.write)
+        assertNotEquals(key.write, key.read)
+        assertFalse(key.code("app").contains(key.write))
+    }
+
     @Test fun nobodyElseOpensIt() {
         val sealed = key.seal("body", plain)
         assertThrows(IOException::class.java) { BoxKey.new().open("body", sealed) }

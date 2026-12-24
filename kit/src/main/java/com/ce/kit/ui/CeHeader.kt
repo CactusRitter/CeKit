@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ce.kit.ui.glass.onBackdrop
+import com.ce.kit.ui.glass.LimitedText
 
 /** Height of the top row of every Ce screen. */
 val CeHeaderHeight = 56.dp
@@ -72,7 +73,7 @@ fun CeHeader(
  * 16 sp) before it is cut.
  */
 @Composable
-fun CeHeaderTitle(text: String, subtitle: String? = null, subtitleColor: Color = Color.Unspecified, shrinkToFit: Boolean = false) {
+fun CeHeaderTitle(text: String, subtitle: String? = null, subtitleColor: Color = Color.Unspecified, shrinkToFit: Boolean = false) = LimitedText(if (subtitle == null) 1.7f else 1.15f) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // Another tab, folder or section: the old title gives way to the new one instead of jumping.
         CeSwap(text, contentAlignment = Alignment.Center) { text -> if (shrinkToFit) BasicText(
