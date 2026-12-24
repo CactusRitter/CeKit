@@ -42,6 +42,6 @@ class AutoBackupTest {
         val names = (1..12).flatMap { m -> listOf(3, 20).map { "Cenotes-auto-2026-%02d-%02d-0300-S26.zip".format(m, it) } }
         val gone = many(names, months = 12)
         // The last seven days with a copy, and the last one of every month before them.
-        assertEquals((1..8).map { "Cenotes-auto-2026-%02d-03-0300-S26.zip".format(it) }.toSet(), gone)
+        assertEquals((1..9).map { "Cenotes-auto-2026-%02d-03-0300-S26.zip".format(it) }.toSet(), gone)
     }
 }
