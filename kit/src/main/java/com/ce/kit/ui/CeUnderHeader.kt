@@ -52,7 +52,7 @@ fun CeUnderHeader(
     Box(modifier.fillMaxSize()) {
         if (background) GlassBackground(Modifier.hazeSource(haze, zIndex = GlassLayers.BACKGROUND)) {}
         Box(Modifier.fillMaxSize().hazeSource(haze, zIndex = GlassLayers.CONTENT)) { content(top) }
-        TopScrim(top + 22.dp, hazeState = haze, visible = scrolled, fade = 58.dp)
+        TopScrim(top + 26.dp, hazeState = haze, visible = scrolled, fade = 80.dp)
         CompositionLocalProvider(LocalHazeState provides haze) { Box(Modifier.windowInsetsPadding(bar)) { header() } }
     }
 }
