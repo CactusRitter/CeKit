@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kit_share_scan">Scan the code</string>
+    <string name="kit_share_paste">Paste the code</string>
+    <string name="kit_share_copy">Copy the code</string>
+    <string name="kit_share_hide">Hide it</string>
+    <string name="kit_share_code">Code</string>
+    <string name="kit_share_connect">Connect</string>
+    <string name="kit_share_wrong">That is not a code of this app.</string>
+    <string name="kit_share_scan_this">Scan it with the other device</string>
+    <string name="kit_share_offline">No connection right now. It tries again by itself.</string>
+    <string name="kit_share_no_key">This device has lost the key. Leave and scan the code again.</string>
+    <string name="kit_share_private">Everything is locked on the device before it leaves. The server cannot read any of it: the key only travels in the code.</string>
+</resources>

@@ -11,3 +11,6 @@ project(":kit").projectDir = File(kitDir, "kit")
 // Solo para apps con cuentas: en su build.gradle.kts, además de project(":kit"), implementation(project(":kitauth")).
 include(":kitauth")
 project(":kitauth").projectDir = File(kitDir, "auth")
+// Solo para apps que pasan sus datos entre dispositivos (código QR y escáner): además de project(":kit"), implementation(project(":kitshare")).
+include(":kitshare")
+project(":kitshare").projectDir = File(kitDir, "share")

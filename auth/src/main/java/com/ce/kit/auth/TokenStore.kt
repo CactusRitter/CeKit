@@ -1,14 +1,7 @@
 package com.ce.kit.auth
 
 import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
-import java.security.KeyStore
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
+import com.ce.kit.net.KeyVault
 
 /**
  * OAuth tokens of one account. [idToken] is there only when they have just been issued (see [TokenProvider.idToken]); it is
@@ -21,13 +14,14 @@ data class Tokens(val refreshToken: String?, val accessToken: String?, val expir
  * (it never leaves secure hardware). Tokens are never written in plain text nor logged.
  * [alias] (Keystore) and [prefsName] are required and per app: changing either signs every user out.
  */
-class TokenStore(context: Context, private val alias: String, prefsName: String) {
+class TokenStore(context: Context, alias: String, prefsName: String) {
+    private val vault = KeyVault(alias)
     private val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
 
     fun save(accountId: String, tokens: Tokens) {
         prefs.edit()
-            .putString("$accountId.refresh", tokens.refreshToken?.let(::encrypt))
-            .putString("$accountId.access", tokens.accessToken?.let(::encrypt))
+            .putString("$accountId.refresh", tokens.refreshToken?.let(vault::encrypt))
+            .putString("$accountId.access", tokens.accessToken?.let(vault::encrypt))
             .putLong("$accountId.expires", tokens.expiresAtMillis)
             .apply()
     }
@@ -37,7 +31,7 @@ class TokenStore(context: Context, private val alias: String, prefsName: String)
         val access = prefs.getString("$accountId.access", null)
         if (refresh == null && access == null) return null
         return try {
-            Tokens(refresh?.let(::decrypt), access?.let(::decrypt), prefs.getLong("$accountId.expires", 0L))
+            Tokens(refresh?.let(vault::decrypt), access?.let(vault::decrypt), prefs.getLong("$accountId.expires", 0L))
         } catch (_: Exception) {
             null // key lost or data corrupted: the account will ask to sign in again
         }
@@ -50,46 +44,12 @@ class TokenStore(context: Context, private val alias: String, prefsName: String)
 
     /** One more encrypted value for an account (the IMAP settings with the password). */
     fun saveSecret(accountId: String, value: String) {
-        prefs.edit().putString("$accountId.secret", encrypt(value)).apply()
+        prefs.edit().putString("$accountId.secret", vault.encrypt(value)).apply()
     }
 
     fun loadSecret(accountId: String): String? = try {
-        prefs.getString("$accountId.secret", null)?.let(::decrypt)
+        prefs.getString("$accountId.secret", null)?.let(vault::decrypt)
     } catch (_: Exception) {
         null
-    }
-
-    private fun key(): SecretKey {
-        val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        (store.getKey(alias, null) as? SecretKey)?.let { return it }
-        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-        generator.init(
-            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build(),
-        )
-        return generator.generateKey()
-    }
-
-    private fun encrypt(plain: String): String {
-        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
-        val data = cipher.iv + cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-        return Base64.encodeToString(data, Base64.NO_WRAP)
-    }
-
-    private fun decrypt(encoded: String): String {
-        val data = Base64.decode(encoded, Base64.NO_WRAP)
-        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, data, 0, IV_SIZE))
-        }
-        return String(cipher.doFinal(data, IV_SIZE, data.size - IV_SIZE), Charsets.UTF_8)
-    }
-
-    private companion object {
-        const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val IV_SIZE = 12
     }
 }

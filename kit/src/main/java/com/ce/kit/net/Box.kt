@@ -29,6 +29,8 @@ import org.json.JSONObject
 class BoxKey private constructor(val id: String, private val secret: ByteArray) {
     /** What the server asks for to let somebody read. It says nothing about the key of the contents. */
     val read: String by lazy { encode(derive("read")) }
+    /** For a box where every device writes: who has the code can also change what is inside. */
+    val write: String by lazy { encode(derive("write")) }
     private val contents by lazy { SecretKeySpec(derive("contents"), "AES") }
     private val names by lazy { derive("names") }
 
@@ -89,7 +91,9 @@ class Box(private val http: OkHttpClient, private val base: String, private val 
     suspend fun list(): Map<String, String> = ask("GET", null) { body -> JSONObject(body.toString(Charsets.UTF_8)).let { o -> o.keys().asSequence().associateWith(o::getString) } }
 
     suspend fun get(name: String): ByteArray = key.open(name, ask("GET", key.name(name)) { it })
-    suspend fun put(name: String, plain: ByteArray) { ask("PUT", key.name(name), key.seal(name, plain).toRequestBody(BYTES)) { } }
+    /** Returns the mark it now has in [list]. */
+    suspend fun put(name: String, plain: ByteArray): String =
+        ask("PUT", key.name(name), key.seal(name, plain).toRequestBody(BYTES)) { JSONObject(it.toString(Charsets.UTF_8)).optString("tag") }
 
     /** Takes out what has this name on the server. */
     suspend fun remove(hidden: String) { ask("DELETE", hidden) { } }
