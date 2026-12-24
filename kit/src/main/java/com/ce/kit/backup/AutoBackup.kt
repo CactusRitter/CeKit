@@ -1,9 +1,12 @@
 package com.ce.kit.backup
 
 import android.app.PendingIntent
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import android.provider.Settings
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -43,6 +46,8 @@ class AutoBackupSource(
     val signature: suspend () -> String,
     /** Nothing worth keeping yet: an app just installed must not push the good copies out. */
     val isEmpty: suspend () -> Boolean,
+    /** Besides the last days, the last copy of each of so many months stays: for what is written over years and cannot be made again. */
+    val months: Int = 0,
 )
 
 enum class AutoBackupProblem {
@@ -71,7 +76,7 @@ data class AutoBackupState(
 /**
  * The copy that makes itself: once a day, if something changed, one zip in a folder the user chose (Drive or another
  * cloud, through the system's folder picker: no account nor permission of ours). The copies of the last [DAYS] days with
- * changes stay, one a day. The app calls [init] in `Application.onCreate`, before WorkManager may start the process.
+ * changes stay, one a day. Several devices may share the folder: each one only ever deletes its own. The app calls [init] in `Application.onCreate`, before WorkManager may start the process.
  */
 object AutoBackup {
     const val DAYS = 7
@@ -90,6 +95,15 @@ object AutoBackup {
 
     private val _state = MutableStateFlow(AutoBackupState())
     val state: StateFlow<AutoBackupState> = _state
+
+    /** How many months keep a copy, besides the last days. */
+    val months: Int get() = source?.months ?: 0
+
+    /** This device in the name of its copies: the model and, for two of the same, a little of what Android calls this one. */
+    private val device: String by lazy {
+        @SuppressLint("HardwareIds") val id = Settings.Secure.getString(app.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
+        Build.MODEL.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_') + "-%04x".format(id.hashCode() and 0xffff)
+    }
 
     fun init(context: Context, source: AutoBackupSource) {
         app = context.applicationContext
@@ -185,7 +199,7 @@ object AutoBackup {
         try {
             val what = source.write(file)
             source.check(file)
-            place.put(file, fileName(CeKit.config.appName, LocalDateTime.now()))
+            place.put(file, fileName(CeKit.config.appName, LocalDateTime.now(), device))
             prefs.edit().putLong("last_at", now).putString("last_what", what).putString("signature", signature).putLong("checked_at", now).apply()
             _state.update { it.copy(lastAt = now, lastWhat = what, checkedAt = now) }
             AppLog.i("autobackup", "copied: $what, ${file.length() / 1024} KB")
@@ -195,7 +209,7 @@ object AutoBackup {
         // The copy is made: an old one that cannot be deleted is no reason to call it a failure.
         runCatching {
             val files = place.files()
-            val extra = tooMany(CeKit.config.appName, files.map { it.name })
+            val extra = tooMany(CeKit.config.appName, files.map { it.name }, device, source.months)
             files.filter { it.name in extra }.forEach { place.delete(it) }
         }.onFailure { AppLog.e("autobackup", "old copies could not be deleted", it) }
     }
@@ -230,17 +244,20 @@ object AutoBackup {
         }
     }
 
-    /** "Cenotes-auto-2026-12-23-1320.zip": the folder may be shared with other apps and with copies made by hand. */
-    internal fun fileName(app: String, at: LocalDateTime): String = "$app-auto-${at.format(stamp)}.zip"
+    /** "Cenotes-auto-2026-12-23-1320-SM_S942B-1a2b.zip": the folder may be shared with other apps, other devices and copies made by hand. */
+    internal fun fileName(app: String, at: LocalDateTime, device: String): String = "$app-auto-${at.format(stamp)}-$device.zip"
 
     /**
      * Which of the files [names] are no longer needed: of each day only the last copy stays, and only of the last [DAYS]
-     * days that have one. A file that is not an automatic copy of [app] is never among them.
+     * days that have one, and the last of each of the last [months] months. A file that is not an automatic copy of [app] is
+     * never among them, nor one of another device; those of before they carried the device count as of this one.
      */
-    internal fun tooMany(app: String, names: List<String>): Set<String> {
-        val ours = Regex("""${Regex.escape(app)}-auto-(\d{4}-\d{2}-\d{2})-\d{4}\.zip""")
+    internal fun tooMany(app: String, names: List<String>, device: String, months: Int = 0): Set<String> {
+        val ours = Regex("""${Regex.escape(app)}-auto-(\d{4}-\d{2}-\d{2})-\d{4}(?:-${Regex.escape(device)})?\.zip""")
         val byDay = names.mapNotNull { name -> ours.matchEntire(name)?.let { it.groupValues[1] to name } }.groupBy({ it.first }, { it.second })
-        val keep = byDay.toSortedMap(reverseOrder()).values.take(DAYS).map { it.max() }.toSet()
+        val days = byDay.toSortedMap(reverseOrder())
+        val monthly = days.entries.groupBy { it.key.take(7) }.values.take(months).map { it.first().value }
+        val keep = (days.values.take(DAYS) + monthly).map { it.max() }.toSet()
         return byDay.values.flatten().toSet() - keep
     }
 }

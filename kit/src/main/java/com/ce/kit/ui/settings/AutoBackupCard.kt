@@ -78,7 +78,7 @@ fun AutoBackupCard(scope: CoroutineScope, note: String? = null, beforeOn: ((goOn
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.kit_auto_backup_title), style = MaterialTheme.typography.titleSmall)
                 val body = if (!state.on) R.string.kit_auto_backup_off else if (state.onThisDevice) R.string.kit_auto_backup_on_device else R.string.kit_auto_backup_on_cloud
-                Text(stringResource(body, AutoBackup.DAYS), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(stringResource(body, AutoBackup.DAYS) + if (state.on && AutoBackup.months > 0) " " + stringResource(R.string.kit_auto_backup_months) else "", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             GlassSwitch(state.on, null)
         }

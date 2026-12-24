@@ -112,6 +112,7 @@
     <string name="kit_auto_backup_title">Automatische Sicherung</string>
     <string name="kit_auto_backup_off">Eine Sicherung am Tag, wenn sich etwas geändert hat, in dem Ordner, den du wählst. Besser in Drive als auf dem Handy: Wenn du es verlierst, ist die Sicherung noch da. Wenn Drive nicht in der Liste steht, öffne zuerst einmal die App.</string>
     <string name="kit_auto_backup_on_cloud">Eine Sicherung am Tag, wenn sich etwas geändert hat, über WLAN. Die der letzten %1$d Tage bleiben erhalten.</string>
+    <string name="kit_auto_backup_months">Auch von jedem Monat des letzten Jahres bleibt eine.</string>
     <string name="kit_auto_backup_on_device">Eine Sicherung am Tag, wenn sich etwas geändert hat. Die der letzten %1$d Tage bleiben erhalten. Dieser Ordner liegt auf diesem Gerät: Wenn du es verlierst, sind auch die Sicherungen weg.</string>
     <string name="kit_auto_backup_folder">Ordner: %1$s</string>
     <string name="kit_auto_backup_this_device">Dieses Gerät</string>

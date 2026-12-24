@@ -114,6 +114,7 @@
     <string name="kit_auto_backup_title">Automatic backup</string>
     <string name="kit_auto_backup_off">One copy a day when something has changed, in the folder you choose. Drive is better than the phone: if you lose it, the copy is still there. If Drive is not in the list, open its app once first.</string>
     <string name="kit_auto_backup_on_cloud">One copy a day when something has changed, over Wi-Fi. The copies of the last %1$d days stay.</string>
+    <string name="kit_auto_backup_months">Of every month of the last year, one stays too.</string>
     <string name="kit_auto_backup_on_device">One copy a day when something has changed. The copies of the last %1$d days stay. This folder is on this device: if you lose it, you lose the copies too.</string>
     <string name="kit_auto_backup_folder">Folder: %1$s</string>
     <string name="kit_auto_backup_this_device">This device</string>
