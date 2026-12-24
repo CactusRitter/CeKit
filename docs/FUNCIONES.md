@@ -59,6 +59,7 @@ Cómo se lee la tabla: «sí» = la app usa la pieza directamente; «vía X» = 
 | `scripts/release.ps1` | Publica una versión de una app (solo con orden de César o de la líder): sube versionCode/versionName, pasa «Sin publicar» del CHANGELOG a la versión, antepone las notas (`## en/es/de`) a `res/raw*/changelog.txt`, `assembleRelease` firmado (falla sin `keystore.properties`), comprueba la firma, copia el APK a Drive y crea la release de GitHub. `-DryRun` solo comprueba | sí | sí | sí | sí |
 | `scripts/keep-last.ps1` | Deja en Drive solo las cinco últimas versiones de cada app (César, 2026-12-23). Lo llama `release.ps1` al terminar; solo toca `<App>-x.y.z.apk` de esa carpeta y nunca borra una versión que no esté en GitHub. Lo borrado va a la papelera de Drive. Suelto: `-App Cemail [-Keep 5] [-DryRun]` | | | | |
 | `scripts/test.ps1` | Pasa los tests de unidad de una app (solo JVM; nunca instala nada en dispositivos) con la salida recortada | sí | sí | sí | sí |
+| Pasar datos cifrados entre dispositivos (`net/Box.kt`: `BoxKey`, `Box`) | Caja en el servidor `Ce/sync-worker`; la clave viaja en un código. Un solo dispositivo escribe. Lo usa Cefit |
 
 ## Parece un fallo y no lo es
 - Copia automática en una carpeta compartida por varios dispositivos: cada archivo lleva el modelo y cada dispositivo borra solo los suyos (los de antes, sin modelo, los trata como propios). Con `months` en `AutoBackupSource` se queda además una de cada mes (Cefit: 12).
