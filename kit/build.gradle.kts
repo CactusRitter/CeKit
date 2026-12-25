@@ -42,6 +42,8 @@ dependencies {
 
     // Solo para compilar `places`: la app que lo use añade `kitLibs.play.services.location`; las demás no lo llevan.
     compileOnly(kitLibs.play.services.location)
+    // Lo mismo con `security/Unlock` (huella o bloqueo del móvil): quien lo use añade `kitLibs.androidx.biometric`.
+    compileOnly(kitLibs.androidx.biometric)
 
     testImplementation(kitLibs.junit)
 }

@@ -32,6 +32,7 @@ okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhtt
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 appauth = { group = "net.openid", name = "appauth", version.ref = "appauth" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playLocation" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version = "1.1.0" }
 glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 zxing-core = { group = "com.google.zxing", name = "core", version = "3.5.3" }
 code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version = "16.1.0" }
