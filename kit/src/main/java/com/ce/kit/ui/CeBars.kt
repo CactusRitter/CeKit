@@ -1,6 +1,8 @@
 package com.ce.kit.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -30,12 +32,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.ce.kit.ui.glass.GlassButtonSize
 import com.ce.kit.ui.glass.GlassIconButton
 import com.ce.kit.ui.glass.GlassPill
@@ -159,3 +163,14 @@ fun Modifier.fadingSides(state: ScrollableState, width: Dp = 28.dp): Modifier = 
             blendMode = BlendMode.DstIn,
         )
     }
+
+/**
+ * A sideways scrolling row of things that cast a shadow (glass cards). [fadingSides] and the scroll cut at their own edge, and
+ * the shadows with it: this one reaches [side] past each end (the margin of the page) and leaves room above and below, while
+ * taking up the same space as before. In that extra room it lies over its neighbours, so nothing that is tapped goes right next to it.
+ */
+fun Modifier.sideScroll(state: ScrollState, side: Dp, above: Dp = 14.dp, below: Dp = 34.dp): Modifier = layout { measurable, constraints ->
+    val (x, up, down) = Triple(side.roundToPx(), above.roundToPx(), below.roundToPx())
+    val row = measurable.measure(constraints.offset(horizontal = 2 * x, vertical = up + down))
+    layout((row.width - 2 * x).coerceAtLeast(0), (row.height - up - down).coerceAtLeast(0)) { row.place(-x, -up) }
+}.fadingSides(state).horizontalScroll(state).padding(start = side, end = side, top = above, bottom = below)
